@@ -1,7 +1,7 @@
 // Fadenflug – Einstieg und Ablaufsteuerung.
 import { initKopf, aktualisiereKopf } from './kopf.js';
 import { $, setzeName } from './ui.js';
-import { ladeSpiel, lies, schreib, speichern, spiel, urlSchalterAnwenden } from './zustand.js';
+import { ladeSpiel, lies, neueReise, schreib, speichern, spiel, urlSchalterAnwenden } from './zustand.js';
 import { vorladen } from './erkennung.js';
 import * as install from './szenen/install.js';
 import * as siegel from './szenen/siegel.js';
@@ -10,9 +10,10 @@ import * as garn from './szenen/garn.js';
 import * as foto from './szenen/foto.js';
 import * as flug from './szenen/flug.js';
 import * as finale from './szenen/finale.js';
+import * as nochmal from './szenen/nochmal.js';
 
-const SZENEN = { install, siegel, begruessung, garn, foto, flug, finale };
-const REIHENFOLGE = ['siegel', 'begruessung', 'garn', 'flug', 'foto', 'finale'];
+const SZENEN = { install, siegel, begruessung, garn, foto, flug, finale, nochmal };
+const REIHENFOLGE = ['siegel', 'begruessung', 'garn', 'flug', 'foto', 'finale', 'nochmal'];
 
 urlSchalterAnwenden();
 ladeSpiel();
@@ -47,6 +48,11 @@ const app = {
       speichern();
     }
     zeige(stufe);
+  },
+  /** Noch eine Reise: direkt zu den Garnrollen, ohne Siegel. */
+  neueReise() {
+    neueReise('garn');
+    zeige('garn');
   },
   ohneInstallation() {
     schreib('ohneInstallation', true);

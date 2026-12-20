@@ -201,6 +201,8 @@ export const CONFIG = {
     vorwarnung:
       'Ein Wort noch, bevor du aufbrichst: Der Drache hat einen … sehr eigenen Geschmack. Was für ihn das Kostbarste der Welt ist, mag für andere Augen – sagen wir – eigenwillig wirken. Nimm es mit Würde entgegen.',
     extrasTitel: 'Zum Behalten',
+    nochmalText: 'Die Reise war zu schön, um schon vorbei zu sein?',
+    nochmalKnopf: 'Reise erneut antreten',
     urkundeKnopf: 'Urkunde',
     wallpaperKnopf: 'Hintergrundbild',
     sichernHinweis: 'Halte das Bild gedrückt und wähle „Zu Fotos hinzufügen“.',
@@ -212,6 +214,19 @@ export const CONFIG = {
       ernennung: 'Offiziell ernannte Drachenflüsterin',
       unterschrift: 'Fadenflug, Hüter des Horts',
     },
+  },
+
+  // Seite vor einer zweiten (dritten, …) Reise – ohne Siegel und Kartenwort
+  nochmal: {
+    ueberzeile: 'Ein weiterer Brief von Fadenflug',
+    titel: 'Noch einmal, {name}? Wirklich?',
+    absaetze: [
+      'Fadenflug ist so aus dem Häuschen, dass er vor Freude drei Loopings hintereinander geflogen ist. Und einen vierten, aus Versehen.',
+      'Seit Jahrhunderten wollte niemand zweimal mit ihm reisen. Die Garnrollen hat er natürlich schon wieder durcheinandergebracht – rein zufällig, versteht sich.',
+    ],
+    zaehler: 'Das wird deine {n}. Reise mit dem Drachen.',
+    knopf: "Los geht's!",
+    zurueck: 'Doch nicht – zurück zum Hort',
   },
 
   menue: {

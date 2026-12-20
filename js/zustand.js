@@ -73,6 +73,14 @@ const LEER = () => ({
 /** Der eigentliche Spielstand als ein Objekt (nach urlSchalterAnwenden laden). */
 export let spiel = LEER();
 
+/** Neue Reise: Fortschritt zurücksetzen, Kartenwort und Name bleiben erhalten. */
+export function neueReise(stufe = 'garn') {
+  for (const k of Object.keys(spiel)) delete spiel[k];
+  Object.assign(spiel, LEER(), { stufe });
+  speichern();
+  schreib('reisen', (lies('reisen', 1) || 1) + 1);
+}
+
 export function ladeSpiel() {
   spiel = Object.assign(LEER(), lies('spiel', {}));
   return spiel;

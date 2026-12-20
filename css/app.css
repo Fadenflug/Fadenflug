@@ -344,6 +344,9 @@ body:not(.debug) .debug-marke { display: none; }
 .fluegelschlag .dr-fluegel { animation: schlag 2.6s ease-in-out infinite; transform-origin: 98px 150px; }
 @keyframes schlag { 50% { transform: rotate(-9deg); } }
 .schwebt { animation: schweben 4s ease-in-out infinite; }
+.looping { animation: looping 1.5s cubic-bezier(0.5, 0, 0.3, 1) 0.3s both, schweben 4s ease-in-out 1.8s infinite; }
+@keyframes looping { 0% { transform: translateY(0) rotate(0); } 35% { transform: translateY(-46px) rotate(-200deg) scale(0.9); } 70% { transform: translateY(-10px) rotate(-360deg); } 100% { transform: translateY(0) rotate(-360deg); } }
+.nochmal-karte .knopf { margin-top: 4px; }
 @keyframes schweben { 50% { transform: translateY(-6px); } }
 
 .begruessung h1 { text-align: center; }

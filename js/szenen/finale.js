@@ -202,7 +202,12 @@ export function zeige(szene, app) {
           <button type="button" class="extra" id="extra-urkunde"><span class="lade-faden"></span>${esc(T.urkundeKnopf)}</button>
           <button type="button" class="extra" id="extra-wallpaper"><span class="lade-faden"></span>${esc(T.wallpaperKnopf)}</button>
         </div>
+      </section>
+      <section class="karte zentriert nochmal-karte">
+        <p class="leise-text">${esc(T.nochmalText)}</p>
+        <button type="button" class="knopf gruen" id="nochmal-knopf">${esc(T.nochmalKnopf)}</button>
       </section>`;
+    $('#nochmal-knopf', rest).addEventListener('click', () => app.weiter('nochmal'), { once: true });
     if (!sofort) konfetti();
     karte(inhalt).catch((e) => console.warn('Karte:', e));
     erzeugeExtras();

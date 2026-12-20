@@ -204,6 +204,52 @@ test('Finale: Kartenwort fehlt → Rückfrage', async ({ page }, testInfo) => {
   expect(fehler).toEqual([]);
 });
 
+test('Reise erneut antreten: ohne Siegel, Fortschritt zurückgesetzt', async ({ page }, testInfo) => {
+  const fehler = fehlerWaechter(page);
+  await vorbereiten(page, stand('finale', {
+    geloest: { garn: true, flug: true, foto: true },
+    tipps: { garn: 2 },
+    garn: { reihenfolge: [0, 1, 2, 3, 4, 5] },
+    foto: { gefunden: { baum: true, kirche: true, bogen: true }, fehl: {} },
+    finale: { aufgeribbelt: true },
+  }));
+  await page.goto('./?mock=1');
+  const knopf = page.getByRole('button', { name: 'Reise erneut antreten' });
+  await expect(knopf).toBeVisible({ timeout: 20_000 });
+  await knopf.click();
+  await expect(page.getByRole('heading', { name: 'Noch einmal, Testperson? Wirklich?' })).toBeVisible();
+  await expect(page.locator('.gruss')).toContainText('2. Reise');
+  await page.waitForTimeout(2000);
+  await bild(page, testInfo, '17-nochmal');
+  // „Doch nicht“ führt zurück in den offenen Hort
+  await page.getByRole('button', { name: /Doch nicht/ }).click();
+  await expect(page.locator('.adresse')).toContainText('Platzhalterweg');
+  await page.getByRole('button', { name: 'Reise erneut antreten' }).click();
+  await page.getByRole('button', { name: "Los geht's!" }).click();
+  // direkt zu den Garnrollen – kein Siegel, Fortschritt leer, neu gemischt
+  await expect(page.getByRole('heading', { name: 'Die Farbenlehre' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Tipp anzeigen' })).toBeVisible();
+  await expect(page.locator('#stickrahmen')).toHaveAttribute('aria-label', /0 von 3/);
+  const reihe = await page.locator('.rolle').evaluateAll((els) => els.map((e) => e.dataset.farbe).join(''));
+  expect(reihe).not.toBe('012345');
+  const gespeichert = await page.evaluate(() => ({
+    kartenwort: localStorage.getItem('fadenflug.kartenwort'),
+    willkommen: JSON.parse(localStorage.getItem('fadenflug.willkommen')),
+    spiel: JSON.parse(localStorage.getItem('fadenflug.spiel')),
+    reisen: localStorage.getItem('fadenflug.reisen'),
+  }));
+  expect(gespeichert.kartenwort).toBe(JSON.stringify(KARTENWORT));
+  expect(gespeichert.willkommen.name).toBe('Testperson');
+  expect(gespeichert.spiel.stufe).toBe('garn');
+  expect(gespeichert.spiel.geloest).toEqual({});
+  expect(gespeichert.spiel.finale).toBeUndefined();
+  expect(gespeichert.reisen).toBe('2');
+  // Neustart der App bleibt bei der neuen Reise
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Die Farbenlehre' })).toBeVisible();
+  expect(fehler).toEqual([]);
+});
+
 test('Absturzschutz: Marke beim Start → Ehrenwort-Weg', async ({ page }, testInfo) => {
   const fehler = fehlerWaechter(page);
   await vorbereiten(page, { ...stand('foto', { geloest: { garn: true, flug: true } }), absturz: 'laden' });
@@ -347,6 +393,7 @@ test('360 px: kein horizontales Überlaufen', async ({ page }, testInfo) => {
     ['flug', stand('flug', { geloest: { garn: true } })],
     ['foto', stand('foto', { geloest: { garn: true, flug: true }, foto: { gefunden: { baum: true }, fehl: { kirche: 2 } } })],
     ['finale', stand('finale', { geloest: { garn: true, foto: true, flug: true }, finale: { aufgeribbelt: true } })],
+    ['nochmal', stand('nochmal', { geloest: { garn: true, foto: true, flug: true } })],
   ];
   for (const [name, werte] of faelle) {
     await vorbereiten(page, werte);
