@@ -11,10 +11,10 @@ Eine kleine Rätsel-Web-App (PWA) als Geschenk. Der Patchwork-Drache Fadenflug h
 ## Ablauf
 
 1. **Installation:** Anleitung für den Home-Bildschirm. Safari und die installierte App haben auf dem iPhone getrennte Speicher, deshalb kommt die Installation zuerst.
-2. **Das Siegel:** Das Wort von der Einladungskarte öffnet den Brief des Drachen und die persönliche Begrüßung.
+2. **Das Siegel:** Die Wörter von der Einladungskarte öffnen den Brief des Drachen und die persönliche Begrüßung.
 3. **Farbenlehre:** sechs Garnrollen von dunkel nach hell sortieren
-4. **Fotojagd:** Weihnachtsbaum, Kirche und Schwibbogen fotografieren. Die Bilderkennung (CLIP) läuft komplett auf dem Gerät.
-5. **Fadenflug:** ein Flugspiel, in dem man 15 goldene Knöpfe sammelt
+4. **Fadenflug:** ein Flugspiel, in dem man 15 Knöpfe und Garnrollen sammelt und dem Steinschlag ausweicht. Währenddessen lädt im Hintergrund schon die Bilderkennung.
+5. **Fotojagd:** Weihnachtsbaum, Kirche und Schwibbogen fotografieren. Die Bilderkennung (CLIP) läuft komplett auf dem Gerät.
 6. **Drachenhort:** Das Geheimnis wird aufgeribbelt, darunter liegen die Schatzkarte, eine Urkunde und ein Hintergrundbild zum Behalten.
 
 ## Versteck eintragen
@@ -29,7 +29,7 @@ node tools/verschluesseln.mjs
 1. **Daten eingeben:** Name, optionaler persönlicher Gruß, Adresse, genaue Stelle im Haus und optionaler Zusatztext.
 2. **Koordinaten:** Auf Wunsch ermittelt das Skript sie einmalig über OpenStreetMap (Nominatim) und zeigt den gefundenen Ort samt Kontroll-Link an. **Prüf den Ort**, bevor du bestätigst. Alternativ gibst du `lat`/`lon` von Hand ein.
 3. **Kartenwort wählen:** Am besten lässt du dir **drei zufällige Wörter** vorschlagen. Das Kartenwort trägt die ganze Sicherheit, denn die Codewörter stehen öffentlich in `config.js`. Weihnachtliche Wörter oder nur zwei Wörter lassen sich in Stunden bis Sekunden erraten. Drei zufällige Wörter aus der Liste halten auf einer starken Grafikkarte Jahre.
-4. **Kartenwort eingeben:** zweimal, die Eingabe bleibt unsichtbar. Groß-/Kleinschreibung, Leerzeichen, Bindestriche und Umlaute spielen keine Rolle: „Mantel Ziegel Wolke“, „mantelziegelwolke“ und „MANTEL-ZIEGEL-WOLKE“ sind gleich.
+4. **Kartenwort eingeben:** zweimal, die Eingabe bleibt unsichtbar. Groß-/Kleinschreibung, Leerzeichen, Bindestriche und Umlaute spielen keine Rolle: „Mantel Ziegel Wolke“, „mantelziegelwolke“ und „MANTEL-ZIEGEL-WOLKE“ sind gleich. **Die Reihenfolge der Wörter zählt.** Die App bittet deshalb um die Wörter „in der Reihenfolge von der Karte, mit Leerzeichen dazwischen“.
 5. **Ergebnis:** Das Skript schreibt `final.js` und prüft es per Probe-Entschlüsselung.
 6. **Kartenwort auf die Karte schreiben:** gut leserlich, danach `final.js` committen und pushen.
 
@@ -42,7 +42,7 @@ node tools/verschluesseln.mjs --name "Testperson" --adresse "Platzhalterweg 1, 0
   --stelle "Hinter dem Platzhalter" --lat 51.1657 --lon 10.4515 --kartenwort "TESTWORT PLATZHALTER"
 ```
 
-**Codewörter ändern:** Sie stehen in `config.js` unter `codewoerter`. Die Garnrollen-Aufgabe braucht genau sechs Buchstaben ohne Umlaute. Nach jeder Änderung musst du **`final.js` neu erzeugen**, sonst lässt sich das Versteck nicht mehr öffnen.
+**Codewörter ändern:** Sie stehen in `config.js` unter `codewoerter`, in der Reihenfolge der Aufgaben (Garnrollen, Flugspiel, Fotojagd); diese Reihenfolge ist auch die im Schlüssel. Die Garnrollen-Aufgabe braucht genau sechs Buchstaben ohne Umlaute. Nach jeder Änderung musst du **`final.js` neu erzeugen**, sonst lässt sich das Versteck nicht mehr öffnen.
 
 ## Einladungskarte
 
@@ -95,8 +95,9 @@ In `config.js` unter `foto`:
 - **`schwelle`** (Start 0.35): Ein Foto gilt als erkannt, wenn ein Ziel-Label auf Platz 1 liegt **oder** die Ziel-Labels zusammen mindestens diesen Wert erreichen.
 - **`motive[].labels`**: englische Beschreibungen pro Motiv, jeweils mit dem Muster `a photo of {}.`
 - **`ablenker`**: Vergleichslabels. Keins davon sollte einem Zielmotiv zu ähnlich sein.
+- **Die anderen Motive zählen als Gegenkandidaten:** Ein Foto gilt nur, wenn das gesuchte Motiv klar vor jedem anderen Motiv liegt. Sonst würde ein beleuchteter Weihnachtsbaum auch als Schwibbogen durchgehen. Mit 16 freien Fotos von Wikimedia Commons (6 Bäume, 6 Kirchen, 4 Schwibbögen) ergab das 0 Fehlentscheidungen bei 48 Prüfungen. Die alte Logik ohne Gegenkandidaten hatte alle 6 Bäume als Schwibbogen akzeptiert.
 
-Mit `?debug` (oder über das versteckte Menü) zeigt die App nach jedem Foto die Top 5 und die Summe der Ziel-Labels. So lassen sich die Werte mit echten Fotos einstellen.
+Mit `?debug` (oder über das versteckte Menü) zeigt die App nach jedem Foto die Top 5, die Summe der Ziel-Labels und das stärkste andere Motiv. So lassen sich die Werte mit echten Fotos einstellen.
 
 Das Modell (`Xenova/clip-vit-base-patch32`, quantisiert, ca. 150 MB) lädt beim ersten Mal aus dem Netz und bleibt dann im Browser-Cache. Stürzt die App beim Laden oder Erkennen ab (Speichermangel auf älteren iPhones), merkt sie sich das. Beim nächsten Start bietet sie dann „Ehrenwort!“ an, statt es erneut zu versuchen.
 
@@ -112,7 +113,7 @@ Das Modell (`Xenova/clip-vit-base-patch32`, quantisiert, ca. 150 MB) lädt beim 
 ## Lizenzen
 
 - Code: [AGPL-3.0](LICENSE)
-- Schriften Fraunces und DM Sans: SIL Open Font License 1.1 (`fonts/`)
+- Schriften Fraunces, DM Sans und Great Vibes (Unterschrift auf der Urkunde): SIL Open Font License 1.1 (`fonts/`)
 - [Leaflet](https://leafletjs.com) 1.9.4: BSD-2-Clause (`vendor/leaflet/`)
 - Wortliste `tools/wortliste.txt`: gefiltert aus [de-7776-v1 von dys2p](https://github.com/dys2p/wordlists-de), CC0 1.0 (siehe `tools/wortliste-LIZENZ.txt`)
 - [transformers.js](https://github.com/huggingface/transformers.js): Apache-2.0, wird zur Laufzeit von jsDelivr geladen

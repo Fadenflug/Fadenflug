@@ -12,7 +12,7 @@ import * as flug from './szenen/flug.js';
 import * as finale from './szenen/finale.js';
 
 const SZENEN = { install, siegel, begruessung, garn, foto, flug, finale };
-const REIHENFOLGE = ['siegel', 'begruessung', 'garn', 'foto', 'flug', 'finale'];
+const REIHENFOLGE = ['siegel', 'begruessung', 'garn', 'flug', 'foto', 'finale'];
 
 urlSchalterAnwenden();
 ladeSpiel();
@@ -35,7 +35,8 @@ function zeige(name) {
   aufraeumen = SZENEN[name].zeige(szene, app) || null;
   window.scrollTo(0, 0);
   aktualisiereKopf();
-  if (['begruessung', 'garn', 'foto'].includes(name) && !spiel.geloest.foto) vorladen();
+  // Das Modell lädt schon während Garnrollen und Flugspiel im Hintergrund.
+  if (['begruessung', 'garn', 'flug', 'foto'].includes(name) && !spiel.geloest.foto) vorladen();
 }
 
 const app = {

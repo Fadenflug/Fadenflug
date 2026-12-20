@@ -1,4 +1,4 @@
-// Aufgabe 2 – Fotojagd: Weihnachtsbaum, Kirche, Schwibbogen per Bilderkennung.
+// Aufgabe 3 – Fotojagd: Weihnachtsbaum, Kirche, Schwibbogen per Bilderkennung.
 import { CONFIG } from '../../config.js';
 import { abonniere, erkenne, nochmal } from '../erkennung.js';
 import { esc, fadenGefunden, h, ruhig, tipps, warte, $ } from '../ui.js';
@@ -132,7 +132,7 @@ export function zeige(szene, app) {
     status.hidden = true;
     const zeigeFund = () => {
       unten.innerHTML = `<p class="rollen-hinweis" style="margin-top:18px">${esc(T.geloest)}</p>`;
-      unten.append(fadenGefunden(WORT, () => app.weiter('flug')));
+      unten.append(fadenGefunden(WORT, () => app.weiter('finale')));
     };
     if (sofort) zeigeFund();
     else warte(ruhig() ? 0 : 900).then(zeigeFund);
@@ -184,7 +184,7 @@ export function zeige(szene, app) {
       if (istDebug()) {
         debug.innerHTML = `<div class="debug-ausgabe">${r.top5
           .map((x) => `${(x.score * 100).toFixed(1).padStart(5)} %  ${esc(x.label)}`)
-          .join('\n')}\n—\nZiel-Summe ${(r.summe * 100).toFixed(1)} % (Schwelle ${(T.schwelle * 100).toFixed(0)} %) → ${r.erkannt ? 'erkannt' : 'nein'}</div>`;
+          .join('\n')}\n—\nZiel-Summe ${(r.summe * 100).toFixed(1)} % (Schwelle ${(T.schwelle * 100).toFixed(0)} %)\nStärkstes anderes Motiv: ${esc(r.anderes.name || '–')} ${(r.anderes.summe * 100).toFixed(1)} %\n→ ${r.erkannt ? 'erkannt' : 'nein'}</div>`;
       }
       if (r.erkannt) {
         markiereGefunden(m);

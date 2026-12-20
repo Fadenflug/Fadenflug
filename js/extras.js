@@ -168,7 +168,8 @@ export async function urkunde(name, datum = new Date()) {
   ctx.moveTo(200, 1570);
   ctx.lineTo(660, 1570);
   ctx.stroke();
-  text(ctx, 'Fadenflug', 430, 1555, { schrift: 'italic 400 {g}px Fraunces, Georgia, serif', farbe: F.gruen, groesse: 64 });
+  // Unterschrift in Schreibschrift
+  text(ctx, 'Fadenflug', 430, 1552, { schrift: '400 {g}px "Great Vibes", "Snell Roundhand", cursive', farbe: F.gruen, groesse: 96, max: 440 });
   text(ctx, U.unterschrift, 430, 1610, { schrift: '400 {g}px "DM Sans", sans-serif', farbe: '#5b5560', groesse: 28, max: 460 });
   wachssiegel(ctx, 920, 1565, 82);
   return alsBlob(c);

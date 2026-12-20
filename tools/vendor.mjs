@@ -13,7 +13,9 @@ for (const f of ['400-normal', '400-italic', '600-normal', '600-italic']) {
 for (const f of ['400-normal', '500-normal', '700-normal']) {
   cp(`@fontsource/dm-sans/files/dm-sans-latin-${f}.woff2`, `fonts/dm-sans-${f}.woff2`);
 }
+cp('@fontsource/great-vibes/files/great-vibes-latin-400-normal.woff2', 'fonts/great-vibes-400-normal.woff2');
 cp('@fontsource/fraunces/LICENSE', 'fonts/LICENSE-Fraunces.txt');
+cp('@fontsource/great-vibes/LICENSE', 'fonts/LICENSE-Great-Vibes.txt');
 cp('@fontsource/dm-sans/LICENSE', 'fonts/LICENSE-DM-Sans.txt');
 
 cp('leaflet/dist/leaflet.js', 'vendor/leaflet/leaflet.js');

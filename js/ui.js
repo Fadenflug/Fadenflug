@@ -154,6 +154,7 @@ export async function schriftenBereit() {
       document.fonts.load('italic 600 40px Fraunces'),
       document.fonts.load('400 20px "DM Sans"'),
       document.fonts.load('500 20px "DM Sans"'),
+      document.fonts.load('400 40px "Great Vibes"'),
     ]);
   } catch {
     /* dann eben Ersatzschrift */

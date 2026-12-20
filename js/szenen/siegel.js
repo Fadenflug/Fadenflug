@@ -39,7 +39,8 @@ export function zeige(szene, app) {
       <label class="versteckt-input" for="kartenwort">${esc(T.platzhalter)}</label>
       <input class="eingabe" id="kartenwort" name="kartenwort" type="text" inputmode="text"
         autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"
-        enterkeyhint="go" placeholder="${esc(T.platzhalter)}">
+        enterkeyhint="go" placeholder="${esc(T.platzhalter)}" aria-describedby="kartenwort-notiz">
+      <p class="notiz" id="kartenwort-notiz">${esc(T.notiz)}</p>
       <button class="knopf breit" type="submit" id="siegel-knopf">${esc(T.knopf)}</button>
       <p class="meldung" id="siegel-meldung" role="status"></p>
     </form>

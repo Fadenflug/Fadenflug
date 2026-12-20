@@ -1,5 +1,5 @@
-// Aufgabe 3 – Fadenflug: Canvas-Flugspiel. Knöpfe sammeln, Scheren, Nadeln und
-// Wollknäueln ausweichen. Unbegrenzte Versuche, nach jeder Niederlage leichter.
+// Aufgabe 2 – Fadenflug: Canvas-Flugspiel. Knöpfe und Garnrollen sammeln,
+// dem Steinschlag ausweichen. Unbegrenzte Versuche, nach jeder Niederlage leichter.
 import { CONFIG } from '../../config.js';
 import { flugFluegel, flugKoerper } from '../drache.js';
 import { esc, fadenGefunden, h, ruhig, t, tipps, warte, $ } from '../ui.js';
@@ -10,10 +10,16 @@ const P = T.spiel;
 const WORT = CONFIG.codewoerter.flug;
 const ZIEL = MOCK ? 1 : P.ziel;
 
+const GUT = ['knopf', 'garn'];
+const STEINE = ['stein1', 'stein2', 'stein3'];
+const istGut = (art) => GUT.includes(art);
+
 // ---------- Sprites (gleicher Stoff- und Stickstil) ----------
 
-const NAHT = (breite = 2.4) => `fill="none" stroke="#f7ecd4" stroke-width="${breite}" stroke-dasharray="6 4.5" stroke-linecap="round"`;
+const NAHT = (farbe = '#f7ecd4', breite = 2.4) =>
+  `fill="none" stroke="${farbe}" stroke-width="${breite}" stroke-dasharray="6 4.5" stroke-linecap="round"`;
 const svg = (inhalt, b = 100, hh = 100) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${b} ${hh}" width="${b * 2}" height="${hh * 2}">${inhalt}</svg>`;
+const innen = (s) => s.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
 
 const KNOPF = svg(`
   <circle cx="50" cy="50" r="44" fill="#b8891f"/>
@@ -23,38 +29,46 @@ const KNOPF = svg(`
   <path d="M41 39 L59 57 M59 39 L41 57" stroke="#b3332f" stroke-width="4.5" stroke-linecap="round"/>
   <path d="M20 34 A 32 32 0 0 1 42 14" fill="none" stroke="#fff3c4" stroke-width="5" stroke-linecap="round" opacity=".7"/>`);
 
-const SCHERE = svg(`
-  <path d="M52 52 L86 8 L92 14 Z" fill="#c9ced6" stroke="#6b7079" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M48 52 L14 8 L8 14 Z" fill="#dde1e7" stroke="#6b7079" stroke-width="2.5" stroke-linejoin="round"/>
-  <circle cx="50" cy="52" r="4.5" fill="#8b9099" stroke="#4d525b" stroke-width="2"/>
-  <ellipse cx="33" cy="74" rx="14" ry="17" transform="rotate(25 33 74)" fill="none" stroke="#b3332f" stroke-width="9"/>
-  <ellipse cx="67" cy="74" rx="14" ry="17" transform="rotate(-25 67 74)" fill="none" stroke="#b3332f" stroke-width="9"/>
-  <ellipse cx="33" cy="74" rx="14" ry="17" transform="rotate(25 33 74)" ${NAHT(1.6)}/>
-  <ellipse cx="67" cy="74" rx="14" ry="17" transform="rotate(-25 67 74)" ${NAHT(1.6)}/>
-  <path d="M45 56 L38 60 M55 56 L62 60" stroke="#b3332f" stroke-width="8" stroke-linecap="round"/>`);
+const GARN = svg(`
+  <defs><linearGradient id="g-zyl" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset=".3" stop-color="#fff" stop-opacity=".25"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+  <linearGradient id="g-holz" x1="0" x2="1"><stop offset="0" stop-color="#a8824f"/><stop offset=".35" stop-color="#e0c194"/><stop offset="1" stop-color="#a07a48"/></linearGradient></defs>
+  <rect x="24" y="20" width="52" height="60" fill="#b3332f"/>
+  <path d="M24 28 H76 M24 35 H76 M24 42 H76 M24 49 H76 M24 56 H76 M24 63 H76 M24 70 H76" stroke="#7f211f" stroke-width="2.2" opacity=".45"/>
+  <rect x="24" y="20" width="52" height="60" fill="url(#g-zyl)"/>
+  <path d="M76 38 C92 44 92 62 82 72 C76 78 80 88 90 90" fill="none" stroke="#b3332f" stroke-width="3.4" stroke-linecap="round"/>
+  <rect x="12" y="8" width="76" height="15" rx="4" fill="url(#g-holz)" stroke="#8a6a3e" stroke-width="2"/>
+  <rect x="12" y="77" width="76" height="15" rx="4" fill="url(#g-holz)" stroke="#8a6a3e" stroke-width="2"/>`);
 
-const NADEL = svg(`
-  <path d="M22 84 C8 70 30 62 18 46 C10 36 22 26 28 22" fill="none" stroke="#b3332f" stroke-width="3.2" stroke-linecap="round"/>
-  <path d="M80 12 L30 80 L26 78 L74 8 C77 6 81 8 80 12 Z" fill="#d6dae0" stroke="#5f646d" stroke-width="2.4" stroke-linejoin="round"/>
-  <ellipse cx="74" cy="13" rx="2" ry="5" transform="rotate(37 74 13)" fill="#eef0f3" stroke="#5f646d" stroke-width="1.6"/>
-  <path d="M72 14 C60 18 40 20 28 22" fill="none" stroke="#b3332f" stroke-width="3" stroke-linecap="round"/>
-  <path d="M76 12 L36 66" stroke="#fff" stroke-width="1.6" opacity=".7" stroke-linecap="round"/>`);
+const STEIN1 = svg(`
+  <path d="M18 54 C14 32 34 14 56 16 C80 18 92 38 88 60 C84 82 62 90 44 88 C26 86 20 72 18 54 Z" fill="#8c8882" stroke="#5a5753" stroke-width="3"/>
+  <g fill="#77736e"><ellipse cx="40" cy="40" rx="7" ry="5"/><ellipse cx="64" cy="62" rx="9" ry="6"/><ellipse cx="38" cy="68" rx="5" ry="4"/></g>
+  <path d="M30 30 C38 22 48 20 56 21" fill="none" stroke="#c9c4bc" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+  <path d="M18 54 C14 32 34 14 56 16 C80 18 92 38 88 60 C84 82 62 90 44 88 C26 86 20 72 18 54 Z" transform="translate(53 52) scale(.84) translate(-53 -52)" ${NAHT('#c4bfb6', 2)}/>`);
 
-const WOLLE = svg(`
-  <path d="M76 70 C88 80 84 92 94 96" fill="none" stroke="#2f5d50" stroke-width="5" stroke-linecap="round"/>
-  <circle cx="48" cy="48" r="38" fill="#2f5d50"/>
-  <g fill="none" stroke="#4f8a77" stroke-width="4" stroke-linecap="round">
-    <path d="M16 40 C30 30 58 26 82 38"/><path d="M14 54 C34 44 62 42 84 54"/><path d="M22 70 C38 60 62 60 78 68"/>
-    <path d="M36 12 C26 34 28 62 40 84"/><path d="M56 11 C66 34 66 60 58 85"/></g>
-  <circle cx="48" cy="48" r="38" fill="none" stroke="#1f4036" stroke-width="3"/>
-  <path d="M26 24 C32 18 40 15 48 14" fill="none" stroke="#a8d0c0" stroke-width="4" stroke-linecap="round" opacity=".6"/>`);
+const STEIN2 = svg(`
+  <path d="M12 70 L24 28 L52 12 L82 24 L92 58 L72 88 L30 90 Z" fill="#7b7771" stroke="#4f4c48" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M24 28 L48 46 L52 12 M48 46 L92 58 M48 46 L30 90 M48 46 L12 70" fill="none" stroke="#5f5c57" stroke-width="2" opacity=".55"/>
+  <path d="M28 32 L50 18" stroke="#bdb8af" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+  <path d="M12 70 L24 28 L52 12 L82 24 L92 58 L72 88 L30 90 Z" transform="translate(52 52) scale(.82) translate(-52 -52)" ${NAHT('#b9b4ab', 2)}/>`);
+
+const STEIN3 = svg(`
+  <ellipse cx="50" cy="56" rx="42" ry="30" fill="#9f9a91" stroke="#5f5b55" stroke-width="3"/>
+  <path d="M30 44 L44 56 L40 70 M44 56 L62 58 L70 48" fill="none" stroke="#625e58" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M22 46 C30 36 44 32 56 32" fill="none" stroke="#d3cec5" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+  <ellipse cx="50" cy="56" rx="35" ry="24" ${NAHT('#cdc8bf', 2)}/>`);
 
 const WOLKE = svg(`
   <path d="M30 70 C10 70 8 50 24 46 C22 30 42 24 52 34 C58 18 84 18 88 38 C104 36 112 52 102 62 C110 72 98 82 86 76 C78 86 58 84 52 76 C44 84 30 80 30 70 Z" fill="#fbf7ef" opacity=".92"/>
   <path d="M30 70 C10 70 8 50 24 46 C22 30 42 24 52 34 C58 18 84 18 88 38 C104 36 112 52 102 62 C110 72 98 82 86 76 C78 86 58 84 52 76 C44 84 30 80 30 70 Z" transform="translate(60 52) scale(.9) translate(-60 -52)" fill="none" stroke="#d6c7ae" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round"/>`, 120, 100);
 
-const HERZ = (voll) => `<svg viewBox="0 0 28 26" aria-hidden="true"><path d="M14 24 C4 16 1 11 1 7 C1 3 4 1 7.5 1 C10.5 1 12.5 3 14 5.5 C15.5 3 17.5 1 20.5 1 C24 1 27 3 27 7 C27 11 24 16 14 24 Z" fill="${voll ? '#b3332f' : 'rgba(42,39,48,.12)'}" stroke="${voll ? '#7f211f' : 'rgba(42,39,48,.3)'}" stroke-width="1.4"/><path d="M14 20.5 C6.5 14.5 4 10.6 4 7.5 C4 5 5.7 3.8 7.6 3.8 C10 3.8 11.6 5.6 14 9 C16.4 5.6 18 3.8 20.4 3.8 C22.3 3.8 24 5 24 7.5 C24 10.6 21.5 14.5 14 20.5 Z" fill="none" stroke="${voll ? '#f7ecd4' : 'rgba(42,39,48,.25)'}" stroke-width="1.1" stroke-dasharray="2.2 1.8"/></svg>`;
-const KNOPF_KLEIN = `<svg viewBox="0 0 100 100" aria-hidden="true">${KNOPF.replace(/^<svg[^>]*>/, '').replace('</svg>', '')}</svg>`;
+/** Ein Leben = eine Drachenflamme (gestickt). */
+const FLAMME = (voll) => `<svg viewBox="0 0 24 30" aria-hidden="true">
+  <path d="M12 1.5 C14 8 20.5 11 20.5 19 C20.5 25 16.5 28.8 12 28.8 C7.5 28.8 3.5 25 3.5 19 C3.5 14 7.5 12 8.6 6.5 C10 9.5 11 11 12 12 C12.4 8 11 5 12 1.5 Z" fill="${voll ? '#d9622b' : 'rgba(42,39,48,.1)'}" stroke="${voll ? '#9a3a16' : 'rgba(42,39,48,.3)'}" stroke-width="1.3" stroke-linejoin="round"/>
+  ${voll ? '<path d="M12 14 C14.2 17 16 19 16 22 C16 25 14.2 26.8 12 26.8 C9.8 26.8 8 25 8 22 C8 19.4 10 17.6 12 14 Z" fill="#f2c14e"/>' : ''}
+  <path d="M12 4.5 C13.6 9.5 18.4 12.4 18.4 19 C18.4 23.8 15.4 26.8 12 26.8 C8.6 26.8 5.6 23.8 5.6 19 C5.6 15.2 8.4 13.2 9.4 10" fill="none" stroke="${voll ? '#fbe7c2' : 'rgba(42,39,48,.25)'}" stroke-width="1" stroke-dasharray="2 1.6" stroke-linecap="round"/>
+</svg>`;
+
+const ICON = (s, gr = 34) => `<svg viewBox="0 0 100 100" width="${gr}" height="${gr}" aria-hidden="true">${innen(s)}</svg>`;
 
 async function rastere(svgText, breite, hoehe) {
   const img = new Image();
@@ -73,11 +87,12 @@ function ladeSprites() {
     rastere(flugKoerper('sp-k').replace('width="200" height="200"', 'width="400" height="400"'), 320, 320),
     rastere(flugFluegel('sp-f').replace('width="200" height="200"', 'width="400" height="400"'), 320, 320),
     rastere(KNOPF, 128, 128),
-    rastere(SCHERE, 160, 160),
-    rastere(NADEL, 160, 160),
-    rastere(WOLLE, 160, 160),
+    rastere(GARN, 128, 128),
+    rastere(STEIN1, 160, 160),
+    rastere(STEIN2, 160, 160),
+    rastere(STEIN3, 160, 160),
     rastere(WOLKE, 240, 200),
-  ]).then(([koerper, fluegel, knopf, schere, nadel, wolle, wolke]) => ({ koerper, fluegel, knopf, schere, nadel, wolle, wolke }));
+  ]).then(([koerper, fluegel, knopf, garn, stein1, stein2, stein3, wolke]) => ({ koerper, fluegel, knopf, garn, stein1, stein2, stein3, wolke }));
   return spritesVersprechen;
 }
 
@@ -92,6 +107,10 @@ export function zeige(szene, app) {
       </div>
       <div class="flug-vorschau schwebt">${flugKoerper('vs-k').replace('</svg>', flugFluegel('vs-f').replace(/^<svg[^>]*>/, ''))}</div>
       <p>${t(T.text, { ziel: ZIEL })}</p>
+      <div class="legende">
+        <div class="legende-gut"><span>${esc(T.sammeln)}</span><div>${ICON(KNOPF)}${ICON(GARN)}</div></div>
+        <div class="legende-schlecht"><span>${esc(T.ausweichen)}</span><div>${ICON(STEIN1)}${ICON(STEIN2)}${ICON(STEIN3)}</div></div>
+      </div>
       <p class="leise-text">${esc(T.steuerung)}</p>
       <div id="flug-unten"></div>
     </section>
@@ -121,7 +140,7 @@ export function zeige(szene, app) {
 
   function zeigeGeloest() {
     unten.innerHTML = `<p class="rollen-hinweis" style="margin-top:12px">${esc(T.geloest)}</p>`;
-    unten.append(fadenGefunden(WORT, () => app.weiter('finale')));
+    unten.append(fadenGefunden(WORT, () => app.weiter('foto')));
   }
 
   if (spiel.geloest.flug) zeigeGeloest();
@@ -136,7 +155,7 @@ async function starteSpiel(gewonnen) {
   const sprites = await ladeSprites();
   const feld = h(`<div class="spielfeld" role="application" aria-label="Flugspiel">
     <canvas></canvas>
-    <div class="spiel-hud"><div class="herzen" aria-label="Leben"></div><div class="zaehler" aria-live="polite">${KNOPF_KLEIN}<span>0 / ${ZIEL}</span></div></div>
+    <div class="spiel-hud"><div class="leben" aria-label="Leben"></div><div class="zaehler" aria-live="polite">${ICON(KNOPF, 22)}${ICON(GARN, 22)}<span>0 / ${ZIEL}</span></div></div>
     <div class="spiel-mitte"></div>
     <div class="steuer-hinweis" aria-hidden="true"><span>‹ links halten</span><span>rechts halten ›</span></div>
   </div>`);
@@ -144,7 +163,7 @@ async function starteSpiel(gewonnen) {
   document.body.style.overflow = 'hidden';
   const canvas = $('canvas', feld);
   const ctx = canvas.getContext('2d');
-  const herzen = $('.herzen', feld);
+  const lebenAnzeige = $('.leben', feld);
   const zaehler = $('.zaehler span', feld);
   const mitte = $('.spiel-mitte', feld);
   const steuerHinweis = $('.steuer-hinweis', feld);
@@ -201,7 +220,7 @@ async function starteSpiel(gewonnen) {
   }
 
   function hud() {
-    herzen.innerHTML = Array.from({ length: P.leben }, (_, i) => HERZ(i < leben)).join('');
+    lebenAnzeige.innerHTML = Array.from({ length: P.leben }, (_, i) => FLAMME(i < leben)).join('');
     zaehler.textContent = `${Math.min(knoepfe, ZIEL)} / ${ZIEL}`;
   }
 
@@ -273,9 +292,9 @@ async function starteSpiel(gewonnen) {
 
   // ---- Spawnen ----
   function spawne(art) {
-    const gr = art === 'knopf' ? Math.max(38, W * 0.12) : Math.max(52, W * 0.16);
+    const gr = (istGut(art) ? Math.max(40, W * 0.125) : Math.max(52, W * 0.16)) * (istGut(art) ? 1 : 0.85 + Math.random() * 0.3);
     let px = gr / 2 + Math.random() * (W - gr);
-    if (MOCK && art === 'knopf') px = x;
+    if (MOCK && istGut(art)) px = x;
     for (let versuch = 0; versuch < 6; versuch++) {
       const stoert = dinge.some((d) => d.y < gr * 1.6 && Math.abs(d.x - px) < (d.gr + gr) * 0.6);
       if (!stoert) break;
@@ -287,9 +306,10 @@ async function starteSpiel(gewonnen) {
       y: -gr,
       gr,
       dreh: Math.random() * Math.PI * 2,
-      drehV: art === 'schere' ? 1.6 : art === 'wolle' ? 0.8 : 0,
+      drehV: istGut(art) ? 0 : (Math.random() - 0.5) * 1.6,
+      drift: istGut(art) ? 0 : (Math.random() - 0.5) * 30,
       phase: Math.random() * 6,
-      vFaktor: art === 'nadel' ? 1.22 : art === 'knopf' ? 0.92 : 1,
+      vFaktor: istGut(art) ? 0.92 : 0.95 + Math.random() * 0.25,
       weg: false,
     });
   }
@@ -323,12 +343,12 @@ async function starteSpiel(gewonnen) {
     // Spawnen
     tKnopf -= dt;
     tHindernis -= dt;
-    if (tKnopf <= 0 && knoepfe + dinge.filter((d) => d.art === 'knopf').length < ZIEL + 6) {
-      spawne('knopf');
+    if (tKnopf <= 0 && knoepfe + dinge.filter((d) => istGut(d.art)).length < ZIEL + 6) {
+      spawne(MOCK || Math.random() < 0.6 ? 'knopf' : 'garn');
       tKnopf = MOCK ? 1e9 : P.knopfAbstand * (0.75 + Math.random() * 0.5);
     }
     if (tHindernis <= 0) {
-      spawne(['schere', 'nadel', 'wolle'][(Math.random() * 3) | 0]);
+      spawne(STEINE[(Math.random() * STEINE.length) | 0]);
       tHindernis = (P.hindernisAbstand / leichter) * (0.7 + Math.random() * 0.6);
     }
     // Bewegen & Kollision
@@ -336,10 +356,9 @@ async function starteSpiel(gewonnen) {
     for (const d of dinge) {
       d.y += v * d.vFaktor * dt;
       d.dreh += d.drehV * dt;
-      if (d.art === 'wolle') d.x += Math.sin(zeit * 2.2 + d.phase) * 30 * dt;
-      if (d.art === 'nadel') d.x += Math.sin(d.phase) * 18 * dt;
+      d.x += d.drift * dt;
       const abstand = Math.hypot(d.x - x, d.y - dy);
-      if (d.art === 'knopf') {
+      if (istGut(d.art)) {
         if (abstand < s * 0.42 + d.gr * 0.45) {
           d.weg = true;
           knoepfe++;
@@ -412,11 +431,25 @@ async function starteSpiel(gewonnen) {
     for (const d of dinge) {
       ctx.save();
       ctx.translate(d.x, d.y);
-      if (d.art === 'knopf') {
-        ctx.scale(0.75 + 0.25 * Math.abs(Math.cos(jetzt * 2.4 + d.phase)), 1);
-        ctx.drawImage(sprites.knopf, -d.gr / 2, -d.gr / 2, d.gr, d.gr);
+      if (istGut(d.art)) {
+        // goldener Schimmer: Das darf eingesammelt werden
+        const puls = 0.85 + 0.15 * Math.sin(jetzt * 4 + d.phase);
+        const glanz = ctx.createRadialGradient(0, 0, d.gr * 0.2, 0, 0, d.gr * 0.95 * puls);
+        glanz.addColorStop(0, 'rgba(255, 222, 130, 0.55)');
+        glanz.addColorStop(1, 'rgba(255, 222, 130, 0)');
+        ctx.fillStyle = glanz;
+        ctx.beginPath();
+        ctx.arc(0, 0, d.gr, 0, Math.PI * 2);
+        ctx.fill();
+        if (d.art === 'knopf') ctx.scale(0.75 + 0.25 * Math.abs(Math.cos(jetzt * 2.4 + d.phase)), 1);
+        else ctx.rotate(Math.sin(jetzt * 2 + d.phase) * 0.25);
+        ctx.drawImage(sprites[d.art], -d.gr / 2, -d.gr / 2, d.gr, d.gr);
       } else {
-        ctx.rotate(d.art === 'nadel' ? 0.6 + Math.sin(d.phase) * 0.3 : d.dreh);
+        ctx.rotate(d.dreh);
+        ctx.fillStyle = 'rgba(40, 30, 20, 0.12)';
+        ctx.beginPath();
+        ctx.ellipse(4, 6, d.gr * 0.42, d.gr * 0.36, 0, 0, Math.PI * 2);
+        ctx.fill();
         ctx.drawImage(sprites[d.art], -d.gr / 2, -d.gr / 2, d.gr, d.gr);
       }
       ctx.restore();

@@ -149,13 +149,30 @@ export async function verkleinere(datei) {
 
 // ---------- Erkennen ----------
 
-function bewerte(ergebnis, motiv) {
+const summeFuer = (ergebnis, labels) => {
+  const menge = new Set(labels);
+  return ergebnis.filter((r) => menge.has(r.label)).reduce((s, r) => s + r.score, 0);
+};
+
+/**
+ * Erkannt, wenn ein Ziel-Label vorn liegt oder die Ziel-Labels zusammen die
+ * Schwelle erreichen – UND das gesuchte Motiv klar vor jedem anderen Motiv
+ * liegt (sonst gilt z. B. ein beleuchteter Weihnachtsbaum als Schwibbogen).
+ */
+export function bewerte(ergebnis, motiv) {
   const ziele = new Set(motiv.labels);
-  const summe = ergebnis.filter((r) => ziele.has(r.label)).reduce((s, r) => s + r.score, 0);
-  const erster = ergebnis[0];
+  const summe = summeFuer(ergebnis, motiv.labels);
+  let staerkstesAnderes = { name: '', summe: 0 };
+  for (const m of T.motive) {
+    if (m.id === motiv.id) continue;
+    const s = summeFuer(ergebnis, m.labels);
+    if (s > staerkstesAnderes.summe) staerkstesAnderes = { name: m.name, summe: s };
+  }
+  const vorn = ziele.has(ergebnis[0].label) || summe >= T.schwelle;
   return {
-    erkannt: ziele.has(erster.label) || summe >= T.schwelle,
+    erkannt: vorn && summe > staerkstesAnderes.summe,
     summe,
+    anderes: staerkstesAnderes,
     top5: ergebnis.slice(0, 5),
   };
 }
@@ -168,7 +185,9 @@ export async function erkenne(datei, motiv) {
   const k = await vorladen({ erzwingen: true });
   if (!k) throw new Error('Bilderkennung nicht verfügbar');
   const blob = await verkleinere(datei);
-  const labels = [...motiv.labels, ...T.ablenker];
+  // Ziel-Labels gegen Ablenker UND gegen die anderen Motive
+  const andere = T.motive.filter((m) => m.id !== motiv.id).flatMap((m) => m.labels);
+  const labels = [...motiv.labels, ...andere, ...T.ablenker];
   schreib(MARKE, 'erkennen');
   const url = URL.createObjectURL(blob);
   try {

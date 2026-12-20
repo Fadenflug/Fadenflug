@@ -51,6 +51,7 @@ export function zeige(szene, app) {
       <p>${esc(T.karteText)}</p>
       <form id="karte-form" novalidate>
         <input class="eingabe" id="kartenwort-finale" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="go" placeholder="${esc(CONFIG.siegel.platzhalter)}" aria-label="${esc(CONFIG.siegel.platzhalter)}">
+        <p class="notiz">${esc(CONFIG.siegel.notiz)}</p>
         <button class="knopf breit" type="submit">${esc(CONFIG.siegel.knopf)}</button>
         <p class="meldung" id="hort-meldung" role="status">${falsch ? esc(T.karteFalsch) : ''}</p>
       </form>

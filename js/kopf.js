@@ -4,15 +4,14 @@ import { CONFIG } from '../config.js';
 import { esc, ebene, h, $ } from './ui.js';
 import { allesLoeschen, istDebug, schreib, spiel } from './zustand.js';
 
-// Herz im Kreuzstich: r = rot, g = gold, . = leer
+// Edelstein (Schatz des Drachen) im Kreuzstich: r = rot, g = gold, . = leer
 const MOTIV = [
-  '.rr...rr.',
-  'rgrr.rrrr',
-  'rrrrrrrrr',
-  'rrrrrrrrr',
-  '.rrrrrrr.',
+  '..ggggg..',
+  '.grgggrg.',
+  'grrrrrrrg',
+  '.rrgrrrr.',
   '..rrrrr..',
-  '...rrr...',
+  '...rgr...',
   '....r....',
 ];
 const STICHE = [];
@@ -71,7 +70,8 @@ export function aktualisiereKopf() {
 
 /** Kleiner Statustext rechts im Kopf (z. B. Ladefortschritt des Drachenauges). */
 export function kopfStatus(text) {
-  $('#kopf-fortschritt').textContent = text || '';
+  const el = $('#kopf-fortschritt');
+  if (el) el.textContent = text || '';
 }
 
 // ---------- Verstecktes Menü ----------

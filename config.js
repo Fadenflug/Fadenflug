@@ -22,8 +22,8 @@ export const CONFIG = {
   // besteht aus diesen drei Wörtern plus dem Kartenwort.
   codewoerter: {
     garn: 'MASCHE',
-    foto: 'LICHTERGLANZ',
     flug: 'DRACHENFLUG',
+    foto: 'LICHTERGLANZ',
   },
 
   allgemein: {
@@ -37,8 +37,7 @@ export const CONFIG = {
 
   install: {
     titel: 'Bevor die Reise beginnt',
-    intro:
-      'Fadenflug wohnt am liebsten auf deinem Home-Bildschirm. Dort ist er sicher vor Wind, Wetter und versehentlich geschlossenen Tabs. Hol ihn in drei kleinen Schritten zu dir:',
+    intro: 'Fadenflug wohnt am liebsten auf deinem Home-Bildschirm. So holst du ihn zu dir:',
     ios: [
       { titel: 'Teilen', text: 'Tippe unten auf das Teilen-Symbol.' },
       { titel: 'Zum Home-Bildschirm', text: 'Scrolle im Menü nach unten und wähle „Zum Home-Bildschirm“.' },
@@ -53,27 +52,27 @@ export const CONFIG = {
     androidText: 'Ein Tipp genügt, und Fadenflug zieht auf deinen Startbildschirm.',
     sonstige:
       'Öffne das Browser-Menü und wähle „Zum Startbildschirm hinzufügen“ oder „App installieren“.',
-    danach: 'Danach öffnest du Fadenflug über das neue Symbol, und das Abenteuer beginnt dort.',
+    danach: 'Danach geht es über das neue Drachen-Symbol weiter.',
     ohne: 'Ohne Installation weiterspielen',
   },
 
   siegel: {
     titel: 'Ein versiegelter Brief',
-    text: 'Bevor der Drache dir sein Geheimnis anvertraut: Nenne das Wort, das auf deiner Karte steht.',
-    platzhalter: 'Das Wort von deiner Karte',
+    text: 'Bevor der Drache dir sein Geheimnis anvertraut: Nenne die Wörter, die auf deiner Karte stehen.',
+    notiz: 'In der Reihenfolge von der Karte, mit Leerzeichen dazwischen. Groß- und Kleinschreibung ist egal.',
+    platzhalter: 'Die Wörter von deiner Karte',
     knopf: 'Siegel brechen',
     pruefen: 'Das Siegel wird geprüft …',
-    falsch: 'Das Siegel hält … schau nochmal genau auf deine Karte.',
-    leer: 'Ohne Wort bleibt das Siegel stumm.',
+    falsch: 'Das Siegel hält … schau nochmal genau auf deine Karte – stimmt auch die Reihenfolge?',
+    leer: 'Ohne Wörter bleibt das Siegel stumm.',
   },
 
   begruessung: {
     titel: 'Sei gegrüßt, {name}!',
     absaetze: [
-      'Hoch über den Wolken, dort, wo der Wind nach Zimt und Abenteuer riecht, zieht seit Jahrhunderten ein Drache seine Kreise. Sein Name: Fadenflug. Genäht aus den Flicken vergessener Festgewänder, gesteppt mit Goldgarn, mit zwei Knopfaugen, bei deren Anblick schon Könige weinen mussten.',
-      'In seinem Hort ruht ein Schatz, so sagenumwoben, dass die Barden nur im Flüsterton von ihm singen. Er ist das Kostbarste, was Fadenflug je gefunden hat. Gelehrte streiten seit Generationen über seinen Wert. Die einen nennen ihn unbezahlbar. Die anderen: unbeschreiblich.',
-      'Und heute, {name}, hat der Drache entschieden: Dieser Schatz soll dir gehören. Doch nur, wer dem roten Faden folgt, findet den Weg in den Hort.',
-      'Drei Prüfungen warten auf dich. Drei Fäden gilt es zu finden. Bist du bereit?',
+      'Hoch über den Wolken zieht ein Drache seine Kreise: Fadenflug, genäht aus den Flicken vergessener Festgewänder, mit zwei Knopfaugen, bei deren Anblick schon Könige weinen mussten.',
+      'In seinem Hort ruht ein sagenumwobener Schatz. Gelehrte nennen ihn unbezahlbar, andere: unbeschreiblich. Und heute, {name}, soll er dir gehören.',
+      'Folge dem roten Faden: drei Prüfungen, drei Fäden. Bist du bereit?',
     ],
     knopf: 'Ich folge dem Faden',
   },
@@ -95,7 +94,7 @@ export const CONFIG = {
   },
 
   foto: {
-    titel: 'Zweite Prüfung',
+    titel: 'Dritte Prüfung',
     untertitel: 'Die Fotojagd',
     text: 'Das Drachenauge sieht weiter als jedes Fernrohr, aber es verlangt Beweise. Finde drei Dinge in der Welt da draußen und halte sie im Bild fest. Die Reihenfolge ist dir überlassen.',
     fotoKnopf: 'Foto machen',
@@ -156,9 +155,11 @@ export const CONFIG = {
   },
 
   flug: {
-    titel: 'Dritte Prüfung',
+    titel: 'Zweite Prüfung',
     untertitel: 'Der Fadenflug',
-    text: 'Steig auf den Rücken des Drachen! Sammle {ziel} goldene Knöpfe für seinen Hort und weiche Scheren, Nadeln und Wollknäueln aus. Die sind ihm nicht geheuer.',
+    text: 'Steig auf den Rücken des Drachen! Sammle {ziel} Knöpfe und Garnrollen für seinen Hort – und weich dem Steinschlag aus.',
+    sammeln: 'Sammeln',
+    ausweichen: 'Ausweichen',
     steuerung: 'Halte links oder rechts auf dem Bildschirm gedrückt, um zu lenken.',
     start: 'Abheben!',
     nochmal: 'Nochmal fliegen',
@@ -166,16 +167,16 @@ export const CONFIG = {
     pause: 'Pause. Tippe, um weiterzufliegen.',
     geloest: 'Was für ein Flug! Der Drache hat seit Jahrhunderten nicht so gestrahlt.',
     tipps: [
-      'Du musst nicht jeden Knopf erwischen. Ausweichen ist wichtiger als Sammeln.',
+      'Du musst nicht alles erwischen. Den Steinen auszuweichen ist wichtiger als Sammeln.',
       'Kurz tippen statt lange halten macht kleine, genaue Bewegungen. Und mit jeder Runde wird der Wind ein bisschen gnädiger.',
     ],
     spiel: {
-      ziel: 15, // Knöpfe bis zum Sieg
+      ziel: 15, // Knöpfe und Garnrollen bis zum Sieg
       leben: 3,
       tempo: 0.34, // Weltgeschwindigkeit in Bildschirmhöhen pro Sekunde
-      tempoZuwachs: 0.004, // pro gesammeltem Knopf
+      tempoZuwachs: 0.004, // pro gesammeltem Teil
       lenkTempo: 1.15, // Bildschirmbreiten pro Sekunde
-      knopfAbstand: 1.25, // Sekunden zwischen zwei Knöpfen
+      knopfAbstand: 1.25, // Sekunden zwischen zwei Sammelstücken
       hindernisAbstand: 1.05, // Sekunden zwischen zwei Hindernissen
       erleichterung: 0.88, // Faktor nach jedem verlorenen Versuch
       untergrenze: 0.55, // so leicht wird es höchstens
@@ -190,8 +191,8 @@ export const CONFIG = {
     knopf: 'Den Hort betreten',
     oeffnen: 'Das Tor öffnet sich …',
     karteFrage: 'Hast du deine Karte noch zur Hand?',
-    karteText: 'Das Tor verlangt noch einmal das Wort von deiner Karte.',
-    karteFalsch: 'Das Tor bleibt verschlossen … schau nochmal genau auf deine Karte.',
+    karteText: 'Das Tor verlangt noch einmal die Wörter von deiner Karte – in derselben Reihenfolge.',
+    karteFalsch: 'Das Tor bleibt verschlossen … schau nochmal genau auf deine Karte – stimmt auch die Reihenfolge?',
     ribbeln: 'Das Geheimnis ist eingestrickt. Zieh am roten Faden, um es aufzuribbeln.',
     versteckTitel: 'Hier ruht der Schatz',
     stelleTitel: 'Genauer gesagt',

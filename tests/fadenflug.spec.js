@@ -80,6 +80,8 @@ test('kompletter Durchlauf mit Screenshots', async ({ page }, testInfo) => {
   // Siegel: erst falsch, dann richtig
   await expect(page.getByRole('heading', { name: 'Ein versiegelter Brief' })).toBeVisible();
   await expect(page.locator('#kartenwort')).toHaveAttribute('autocapitalize', 'off');
+  await expect(page.locator('#kartenwort')).toHaveAttribute('placeholder', 'Die Wörter von deiner Karte');
+  await expect(page.locator('#kartenwort-notiz')).toContainText('Reihenfolge');
   await bild(page, testInfo, '02-siegel');
   await page.locator('#kartenwort').fill('Mantel Ziegel Wolke');
   await page.getByRole('button', { name: 'Siegel brechen' }).click();
@@ -105,7 +107,23 @@ test('kompletter Durchlauf mit Screenshots', async ({ page }, testInfo) => {
   await bild(page, testInfo, '06-garn-geloest');
   await page.getByRole('button', { name: 'Weiter' }).click();
 
-  // Aufgabe 2: Fotojagd (Mock)
+  // Aufgabe 2: Flugspiel (Mock: Ziel nach 1 Knopf)
+  await expect(page.getByRole('heading', { name: 'Der Fadenflug' })).toBeVisible();
+  await expect(page.locator('.legende-gut svg')).toHaveCount(2);
+  await expect(page.locator('.legende-schlecht svg')).toHaveCount(3);
+  await bild(page, testInfo, '10-flug-start');
+  await page.getByRole('button', { name: 'Abheben!' }).click();
+  await expect(page.locator('.spielfeld')).toBeVisible();
+  await expect(page.locator('.countdown')).toBeVisible();
+  await page.waitForTimeout(2400);
+  await expect(page.locator('.spiel-hud .leben svg')).toHaveCount(3);
+  await page.screenshot({ path: `screenshots/${testInfo.project.name}-390/11-flug-spiel.png` });
+  await expect(page.locator('.etikett')).toHaveAttribute('aria-label', 'DRACHENFLUG', { timeout: 30_000 });
+  await expect(page.locator('.spielfeld')).toHaveCount(0);
+  await bild(page, testInfo, '12-flug-geloest');
+  await page.getByRole('button', { name: 'Weiter' }).click();
+
+  // Aufgabe 3: Fotojagd (Mock)
   await expect(page.getByRole('heading', { name: 'Die Fotojagd' })).toBeVisible();
   await expect(page.locator('#modell-status')).toContainText('Das Drachenauge ist wach.');
   const patch = (id) => page.locator(`.patch[data-motiv="${id}"]`);
@@ -120,19 +138,6 @@ test('kompletter Durchlauf mit Screenshots', async ({ page }, testInfo) => {
   await patch('bogen').locator('input[type=file]').setInputFiles(foto('bogen.png'));
   await expect(page.locator('.etikett')).toHaveAttribute('aria-label', 'LICHTERGLANZ');
   await bild(page, testInfo, '09-foto-geloest');
-  await page.getByRole('button', { name: 'Weiter' }).click();
-
-  // Aufgabe 3: Flugspiel (Mock: Ziel nach 1 Knopf)
-  await expect(page.getByRole('heading', { name: 'Der Fadenflug' })).toBeVisible();
-  await bild(page, testInfo, '10-flug-start');
-  await page.getByRole('button', { name: 'Abheben!' }).click();
-  await expect(page.locator('.spielfeld')).toBeVisible();
-  await expect(page.locator('.countdown')).toBeVisible();
-  await page.waitForTimeout(2400);
-  await page.screenshot({ path: `screenshots/${testInfo.project.name}-390/11-flug-spiel.png` });
-  await expect(page.locator('.etikett')).toHaveAttribute('aria-label', 'DRACHENFLUG', { timeout: 30_000 });
-  await expect(page.locator('.spielfeld')).toHaveCount(0);
-  await bild(page, testInfo, '12-flug-geloest');
   await page.getByRole('button', { name: 'Weiter' }).click();
 
   // Finale
@@ -201,7 +206,7 @@ test('Finale: Kartenwort fehlt → Rückfrage', async ({ page }, testInfo) => {
 
 test('Absturzschutz: Marke beim Start → Ehrenwort-Weg', async ({ page }, testInfo) => {
   const fehler = fehlerWaechter(page);
-  await vorbereiten(page, { ...stand('foto', { geloest: { garn: true } }), absturz: 'laden' });
+  await vorbereiten(page, { ...stand('foto', { geloest: { garn: true, flug: true } }), absturz: 'laden' });
   await page.goto('./?mock=1');
   await expect(page.locator('#modell-status')).toContainText('eingeschlafen');
   await expect(page.getByRole('button', { name: 'Nochmal versuchen' })).toBeVisible();
@@ -215,7 +220,7 @@ test('Absturzschutz: Marke beim Start → Ehrenwort-Weg', async ({ page }, testI
 });
 
 test('Absturzschutz: „Nochmal versuchen“ lädt das Modell', async ({ page }) => {
-  await vorbereiten(page, { ...stand('foto', { geloest: { garn: true } }), absturz: 'erkennen' });
+  await vorbereiten(page, { ...stand('foto', { geloest: { garn: true, flug: true } }), absturz: 'erkennen' });
   await page.goto('./?mock=1');
   await page.getByRole('button', { name: 'Nochmal versuchen' }).click();
   await expect(page.locator('#modell-status')).toContainText('Das Drachenauge ist wach.');
@@ -224,7 +229,7 @@ test('Absturzschutz: „Nochmal versuchen“ lädt das Modell', async ({ page })
 });
 
 test('Modell nicht verfügbar → Ehrenwort', async ({ page }, testInfo) => {
-  await vorbereiten(page, stand('foto', { geloest: { garn: true } }));
+  await vorbereiten(page, stand('foto', { geloest: { garn: true, flug: true } }));
   await page.goto('./?mock=kaputt');
   await expect(page.locator('#modell-status')).toContainText('nicht aufwachen');
   await expect(page.getByRole('button', { name: 'Ehrenwort!' })).toHaveCount(3);
@@ -232,7 +237,7 @@ test('Modell nicht verfügbar → Ehrenwort', async ({ page }, testInfo) => {
 });
 
 test('Zwei Fehlversuche → frecher Notknopf, Debug zeigt Top-5', async ({ page }, testInfo) => {
-  await vorbereiten(page, { ...stand('foto', { geloest: { garn: true } }), debug: true });
+  await vorbereiten(page, { ...stand('foto', { geloest: { garn: true, flug: true } }), debug: true });
   await page.goto('./?mock=1');
   const kirche = page.locator('.patch[data-motiv="kirche"]');
   await kirche.locator('input[type=file]').setInputFiles(foto('nix.png'));
@@ -247,6 +252,18 @@ test('Zwei Fehlversuche → frecher Notknopf, Debug zeigt Top-5', async ({ page 
   await bild(page, testInfo, '23-notknopf-debug');
   await kirche.getByRole('button', { name: /Natürlich ist das eine Kirche/ }).click();
   await expect(kirche).toHaveClass(/gefunden/);
+});
+
+test('Fotojagd: Weihnachtsbaum zählt nicht als Schwibbogen', async ({ page }) => {
+  await vorbereiten(page, { ...stand('foto', { geloest: { garn: true, flug: true } }), debug: true });
+  await page.goto('./?mock=1');
+  const bogen = page.locator('.patch[data-motiv="bogen"]');
+  await bogen.locator('input[type=file]').setInputFiles(foto('baum.png'));
+  await expect(bogen.locator('.meldung')).toContainText('Schwibbogen');
+  await expect(bogen).not.toHaveClass(/gefunden/);
+  await expect(bogen.locator('.debug-ausgabe')).toContainText('Stärkstes anderes Motiv: Ein Weihnachtsbaum');
+  await bogen.locator('input[type=file]').setInputFiles(foto('bogen.png'));
+  await expect(bogen).toHaveClass(/gefunden/);
 });
 
 test('Garnrollen: genau andersherum → Hinweis; Start nie sortiert', async ({ page }) => {
@@ -294,7 +311,7 @@ test('Verstecktes Menü: 7× schnell tippen, Debug, Zurücksetzen', async ({ pag
 });
 
 test('?reset löscht alles, ?debug schaltet Debug ein', async ({ page }) => {
-  await vorbereiten(page, stand('flug', { geloest: { garn: true, foto: true } }));
+  await vorbereiten(page, stand('foto', { geloest: { garn: true, flug: true } }));
   await page.goto('./?debug&mock=1');
   await expect(page.locator('body')).toHaveClass(/debug/);
   await expect(page).toHaveURL(/\?mock=1$/);
@@ -305,7 +322,7 @@ test('?reset löscht alles, ?debug schaltet Debug ein', async ({ page }) => {
 });
 
 test('Flugspiel: Leben verlieren, Spiel wird leichter', async ({ page }) => {
-  await vorbereiten(page, stand('flug', { geloest: { garn: true, foto: true } }));
+  await vorbereiten(page, stand('flug', { geloest: { garn: true } }));
   await page.goto('./');
   await page.getByRole('button', { name: 'Abheben!' }).click();
   await expect(page.locator('.spielfeld')).toBeVisible();
@@ -327,8 +344,8 @@ test('360 px: kein horizontales Überlaufen', async ({ page }, testInfo) => {
     ['siegel', { ohneInstallation: true }],
     ['begruessung', stand('begruessung')],
     ['garn', stand('garn')],
-    ['foto', stand('foto', { geloest: { garn: true }, foto: { gefunden: { baum: true }, fehl: { kirche: 2 } } })],
-    ['flug', stand('flug', { geloest: { garn: true, foto: true } })],
+    ['flug', stand('flug', { geloest: { garn: true } })],
+    ['foto', stand('foto', { geloest: { garn: true, flug: true }, foto: { gefunden: { baum: true }, fehl: { kirche: 2 } } })],
     ['finale', stand('finale', { geloest: { garn: true, foto: true, flug: true }, finale: { aufgeribbelt: true } })],
   ];
   for (const [name, werte] of faelle) {
