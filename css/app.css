@@ -437,6 +437,8 @@ body:not(.debug) .debug-marke { display: none; }
   outline: none;
   filter: drop-shadow(0 4px 8px rgba(60, 40, 20, 0.18));
 }
+/* gelöst: wieder normal scrollbar */
+.labyrinth.geloest { touch-action: auto; }
 .labyrinth:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; border-radius: 12px; }
 .labyrinth .faden-ende-ring { animation: ring 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes ring { 50% { transform: scale(1.35); opacity: 0.1; } }

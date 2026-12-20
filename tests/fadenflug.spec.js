@@ -322,26 +322,30 @@ test('Labyrinth: Wände halten, Faden zurückziehen, Fortschritt bleibt', async 
   await page.goto('./?mock=1');
   await expect(page.getByRole('heading', { name: 'Der Irrgarten' })).toBeVisible();
   const L = () => page.evaluate(() => ({ pfad: window.__fadenflugLabyrinth.pfad, loesung: window.__fadenflugLabyrinth.loesung() }));
+  const { sp, ziel } = await page.evaluate(() => ({ sp: window.__fadenflugLabyrinth.spalten, ziel: window.__fadenflugLabyrinth.ziel }));
+  const richtung = (a, b) => (b === a + 1 ? 'o' : b === a - 1 ? 'w' : b === a + sp ? 's' : 'n');
+  const taste = (a, b) => ({ o: 'ArrowRight', w: 'ArrowLeft', s: 'ArrowDown', n: 'ArrowUp' })[richtung(a, b)];
+  // flach: breiter als hoch
+  const box = await page.locator('.labyrinth').boundingBox();
+  expect(box.height).toBeLessThan(box.width * 1.1);
+  await expect(page.locator('.labyrinth')).toHaveCSS('touch-action', 'none');
   // Durch eine Wand geht es nicht: Start ist oben links, nach links/oben ist Rand
   await page.locator('.labyrinth').focus();
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('ArrowUp');
   expect((await L()).pfad).toEqual([0]);
   // Ein Tipp auf das Ziel springt nicht durch Wände
-  const ziel = await page.evaluate(() => window.__fadenflugLabyrinth.punkt(7 * 9 - 1));
-  await page.mouse.click(ziel.x, ziel.y);
+  const zielPunkt = await page.evaluate((z) => window.__fadenflugLabyrinth.punkt(z), ziel);
+  await page.mouse.click(zielPunkt.x, zielPunkt.y);
   const nachTipp = (await L()).pfad;
   for (let i = 1; i < nachTipp.length; i++) {
-    const a = nachTipp[i - 1];
-    const b = nachTipp[i];
-    const k = b === a + 1 ? 'o' : b === a - 1 ? 'w' : b === a + 7 ? 's' : 'n';
-    expect(await page.evaluate(([a, k]) => window.__fadenflugLabyrinth.offen(a, k), [a, k])).toBe(true);
+    expect(await page.evaluate(([a, k]) => window.__fadenflugLabyrinth.offen(a, k), [nachTipp[i - 1], richtung(nachTipp[i - 1], nachTipp[i])])).toBe(true);
   }
   // Mit den Pfeiltasten ein Stück der Lösung gehen, dann zurückziehen
   await page.evaluate(() => window.__fadenflugLabyrinth.punkt(0)).then((p) => page.mouse.click(p.x, p.y));
   expect((await L()).pfad).toEqual([0]);
   const { loesung } = await L();
-  const taste = (a, b) => (b === a + 1 ? 'ArrowRight' : b === a - 1 ? 'ArrowLeft' : b === a + 7 ? 'ArrowDown' : 'ArrowUp');
+  expect(loesung.length).toBeGreaterThan(20); // schwer genug
   for (let i = 1; i <= 3; i++) await page.keyboard.press(taste(loesung[i - 1], loesung[i]));
   expect((await L()).pfad).toEqual(loesung.slice(0, 4));
   await page.keyboard.press(taste(loesung[3], loesung[2]));
@@ -350,11 +354,12 @@ test('Labyrinth: Wände halten, Faden zurückziehen, Fortschritt bleibt', async 
   await page.reload();
   expect((await L()).pfad).toEqual(loesung.slice(0, 3));
   expect((await L()).loesung).toEqual(loesung);
-  // Rest der Lösung → gelöst
+  // Rest der Lösung → gelöst, danach wieder normal scrollbar
   await page.locator('.labyrinth').focus();
   for (let i = 3; i < loesung.length; i++) await page.keyboard.press(taste(loesung[i - 1], loesung[i]));
   await expect(page.locator('.etikett')).toHaveAttribute('aria-label', 'NADELÖHR');
   await expect(page.locator('#stickrahmen')).toHaveAttribute('aria-label', /2 von 4/);
+  await expect(page.locator('.labyrinth')).toHaveCSS('touch-action', 'auto');
 });
 
 test('Fotojagd: Weihnachtsbaum zählt nicht als Schwibbogen', async ({ page }) => {

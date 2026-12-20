@@ -101,8 +101,10 @@ export const CONFIG = {
     anleitung: 'Zieh den roten Faden mit dem Finger von der Garnrolle bis ins Nadelöhr.',
     notiz: 'Sackgasse? Zieh den Faden einfach ein Stück zurück.',
     geloest: 'Eingefädelt! Der Drache näht vor lauter Begeisterung gleich drei Flicken auf einmal an.',
-    spalten: 7,
-    zeilen: 9,
+    spalten: 9,
+    zeilen: 7,
+    // Aus so vielen zufälligen Labyrinthen wird das mit dem längsten Lösungsweg genommen
+    kandidaten: 25,
     tipps: [
       'Manchmal hilft es, vom Nadelöhr aus rückwärts zu schauen, welcher Gang dorthin führt.',
       'Du kannst den Faden an jeder Stelle wieder aufnehmen – tipp einfach auf ein Stück Faden und zieh von dort weiter.',

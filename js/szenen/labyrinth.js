@@ -10,7 +10,7 @@ const SP = T.spalten;
 const ZE = T.zeilen;
 const Z = 40; // Zellgröße in SVG-Einheiten
 const OBEN = 46; // Platz für die Garnrolle
-const UNTEN = 62; // Platz für die Nadel
+const UNTEN = 52; // Platz für die Nadel
 const RAND = 10;
 const BREITE = SP * Z + 2 * RAND;
 const HOEHE = ZE * Z + OBEN + UNTEN;
@@ -69,7 +69,22 @@ function nachbar(i, k) {
 }
 const mitte = (i) => ({ x: RAND + (i % SP) * Z + Z / 2, y: OBEN + ((i / SP) | 0) * Z + Z / 2 });
 
-/** Kürzester Weg (für den Test-Hook). */
+/** Aus mehreren Kandidaten das Labyrinth mit dem längsten Lösungsweg (deterministisch je Saat). */
+function erzeugeSchwer(saat) {
+  let bestes = null;
+  let laenge = -1;
+  for (let k = 0; k < (T.kandidaten || 1); k++) {
+    const z = erzeuge((saat + k * 7919) >>> 0);
+    const l = loesung(z, 0, SP * ZE - 1).length;
+    if (l > laenge) {
+      laenge = l;
+      bestes = z;
+    }
+  }
+  return bestes;
+}
+
+/** Kürzester Weg (für Auswahl und Test-Hook). */
 function loesung(zellen, start, ziel) {
   const vor = new Map([[start, -1]]);
   const schlange = [start];
@@ -112,7 +127,7 @@ const GARNROLLE = `<g transform="translate(${RAND + Z / 2 - 15} 4)">
   <rect x="2" y="28" width="26" height="6" rx="2" fill="#d9b88b" stroke="#8a6a3e" stroke-width="1"/>
 </g>`;
 
-const NADEL = (x) => `<g class="nadel" transform="translate(${x} ${OBEN + ZE * Z + 6})">
+const NADEL = (x) => `<g class="nadel" transform="translate(${x} ${OBEN + ZE * Z + 6}) scale(.8)">
   <path d="M0 0 C 4 0 6 4 6 8 L 2.4 52 L 0 58 L -2.4 52 L -6 8 C -6 4 -4 0 0 0 Z" fill="#d6dae0" stroke="#5f646d" stroke-width="1.4" stroke-linejoin="round"/>
   <ellipse cx="0" cy="9" rx="2.2" ry="5" fill="#f4ead9" stroke="#5f646d" stroke-width="1.2"/>
   <path d="M1.4 4 L 1 40" stroke="#fff" stroke-width="1" opacity=".7" stroke-linecap="round"/>
@@ -127,7 +142,7 @@ export function zeige(szene, app) {
     zustand.pfad = null;
     speichern();
   }
-  const zellen = erzeuge(zustand.saat);
+  const zellen = erzeugeSchwer(zustand.saat);
   const START = 0;
   const ZIEL = SP * ZE - 1;
   let pfad = Array.isArray(zustand.pfad) && zustand.pfad[0] === START ? zustand.pfad : [START];
@@ -180,7 +195,7 @@ export function zeige(szene, app) {
   function zeichne() {
     const start = { x: RAND + Z / 2, y: 30 };
     const punkte = [start, ...pfad.map(mitte)];
-    if (fertig) punkte.push({ x: zielMitte.x, y: OBEN + ZE * Z + 15 });
+    if (fertig) punkte.push({ x: zielMitte.x, y: OBEN + ZE * Z + 13 });
     const d = punkte.map((p, i) => `${i ? 'L' : 'M'}${p.x} ${p.y}`).join('');
     fadenPfad.setAttribute('d', d);
     fadenGlanz.setAttribute('d', d);
@@ -330,6 +345,8 @@ export function zeige(szene, app) {
         return [...pfad];
       },
       loesung: () => loesung(zellen, START, ZIEL),
+      spalten: SP,
+      ziel: ZIEL,
       offen: (i, k) => offen(zellen, i, k),
     };
   }
