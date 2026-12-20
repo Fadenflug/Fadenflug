@@ -1,7 +1,7 @@
 // Service Worker: App-Shell vorab cachen, HTML network-first, Assets cache-first.
 // Das Bilderkennungsmodell cacht transformers.js selbst (eigener Cache), hier nicht.
 // VERSION wird von tools/version.mjs aus dem Inhalt der Shell-Dateien berechnet.
-const VERSION = 'fadenflug-47b1798e';
+const VERSION = 'fadenflug-e6e28808';
 
 const SHELL = [
   './',

@@ -12,6 +12,7 @@ const Z = 40; // Zellgröße in SVG-Einheiten
 const OBEN = 46; // Platz für die Garnrolle
 const UNTEN = 52; // Platz für die Nadel
 const RAND = 10;
+const ZURUECK_MAX = 3; // so viele Felder darf ein schneller Wisch zurückwickeln
 const BREITE = SP * Z + 2 * RAND;
 const HOEHE = ZE * Z + OBEN + UNTEN;
 
@@ -224,21 +225,30 @@ export function zeige(szene, app) {
   }
 
   /** Einen Schritt in Richtung k gehen (zurück, wenn es der vorige Platz ist). */
-  function schritt(k) {
+  function schritt(k, { zurueck = true } = {}) {
     const letzter = pfad[pfad.length - 1];
     const j = nachbar(letzter, k);
     if (j < 0 || !offen(zellen, letzter, k)) return false;
     const idx = pfad.indexOf(j);
-    if (idx >= 0) pfad = pfad.slice(0, idx + 1);
-    else pfad = [...pfad, j];
-    return true;
+    if (idx < 0) {
+      pfad = [...pfad, j];
+      return true;
+    }
+    // Zurück nur auf den direkt vorigen Platz – über den eigenen Faden geht es nicht
+    if (zurueck && idx === pfad.length - 2) {
+      pfad = pfad.slice(0, -1);
+      return true;
+    }
+    return false;
   }
 
   /** Den Faden zur Zelle ziel ziehen – Schritt für Schritt, Wände halten auf. */
   function geheZu(ziel) {
     const idx = pfad.indexOf(ziel);
     if (idx >= 0) {
-      pfad = pfad.slice(0, idx + 1);
+      // Zurückwickeln nur, wenn das Ende den eigenen Weg zurückgezogen wird
+      // (auch bei schnellem Wischen ein paar Felder) – nie durch Berühren alter Stellen.
+      if (idx < pfad.length - 1 && idx >= pfad.length - 1 - ZURUECK_MAX) pfad = pfad.slice(0, idx + 1);
       return;
     }
     for (let n = 0; n < SP + ZE; n++) {
@@ -250,18 +260,25 @@ export function zeige(szene, app) {
       if (dx) wahl.push(dx > 0 ? 'o' : 'w');
       if (dy) wahl.push(dy > 0 ? 's' : 'n');
       if (Math.abs(dy) > Math.abs(dx)) wahl.reverse();
-      if (!wahl.some((k) => schritt(k))) break;
-      if (pfad.includes(ziel)) {
-        pfad = pfad.slice(0, pfad.indexOf(ziel) + 1);
-        break;
-      }
+      if (!wahl.some((k) => schritt(k, { zurueck: false }))) break;
     }
   }
 
-  function zelleBei(e) {
+  function svgPunkt(e) {
     const r = svg.getBoundingClientRect();
-    const x = ((e.clientX - r.left) / r.width) * BREITE;
-    const y = ((e.clientY - r.top) / r.height) * HOEHE;
+    return { x: ((e.clientX - r.left) / r.width) * BREITE, y: ((e.clientY - r.top) / r.height) * HOEHE };
+  }
+
+  /** Nur das äußerste Ende des Fadens lässt sich anfassen (mit etwas Spielraum). */
+  function amEnde(e) {
+    const p = svgPunkt(e);
+    const m = mitte(pfad[pfad.length - 1]);
+    if (Math.hypot(p.x - m.x, p.y - m.y) <= Z * 0.95) return true;
+    return pfad.length === 1 && p.y < OBEN && p.x < RAND + Z; // an der Garnrolle
+  }
+
+  function zelleBei(e) {
+    const { x, y } = svgPunkt(e);
     const cx = Math.floor((x - RAND) / Z);
     const cy = Math.floor((y - OBEN) / Z);
     if (cy < 0 && x < RAND + Z) return START; // an der Garnrolle anfassen
@@ -274,6 +291,10 @@ export function zeige(szene, app) {
     if (fertig) return;
     const c = zelleBei(e);
     if (c < 0) return;
+    if (!amEnde(e)) {
+      hinweis.textContent = T.amEnde;
+      return;
+    }
     zieht = true;
     hinweis.textContent = '';
     svg.setPointerCapture?.(e.pointerId);

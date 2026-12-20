@@ -334,20 +334,45 @@ test('Labyrinth: Wände halten, Faden zurückziehen, Fortschritt bleibt', async 
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('ArrowUp');
   expect((await L()).pfad).toEqual([0]);
-  // Ein Tipp auf das Ziel springt nicht durch Wände
+  // Antippen abseits des Fadenendes bewegt nichts
   const zielPunkt = await page.evaluate((z) => window.__fadenflugLabyrinth.punkt(z), ziel);
   await page.mouse.click(zielPunkt.x, zielPunkt.y);
-  const nachTipp = (await L()).pfad;
-  for (let i = 1; i < nachTipp.length; i++) {
-    expect(await page.evaluate(([a, k]) => window.__fadenflugLabyrinth.offen(a, k), [nachTipp[i - 1], richtung(nachTipp[i - 1], nachTipp[i])])).toBe(true);
-  }
-  // Mit den Pfeiltasten ein Stück der Lösung gehen, dann zurückziehen
-  await page.evaluate(() => window.__fadenflugLabyrinth.punkt(0)).then((p) => page.mouse.click(p.x, p.y));
   expect((await L()).pfad).toEqual([0]);
+  await expect(page.locator('#labyrinth-hinweis')).toContainText('Ende');
   const { loesung } = await L();
   expect(loesung.length).toBeGreaterThan(20); // schwer genug
-  for (let i = 1; i <= 3; i++) await page.keyboard.press(taste(loesung[i - 1], loesung[i]));
+  const punkt = (i) => page.evaluate((i) => window.__fadenflugLabyrinth.punkt(i), i);
+  // Vom Ende aus 6 Felder entlang der Lösung ziehen
+  let p = await punkt(loesung[0]);
+  await page.mouse.move(p.x, p.y);
+  await page.mouse.down();
+  for (let i = 1; i <= 6; i++) {
+    p = await punkt(loesung[i]);
+    await page.mouse.move(p.x, p.y, { steps: 3 });
+  }
+  await page.mouse.up();
+  expect((await L()).pfad).toEqual(loesung.slice(0, 7));
+  // Eine frühere Stelle des Fadens berühren oder darüberwischen setzt NICHT zurück
+  p = await punkt(loesung[1]);
+  await page.mouse.click(p.x, p.y);
+  await page.mouse.move(p.x, p.y);
+  await page.mouse.down();
+  const p2 = await punkt(loesung[2]);
+  await page.mouse.move(p2.x, p2.y, { steps: 3 });
+  await page.mouse.up();
+  expect((await L()).pfad).toEqual(loesung.slice(0, 7));
+  // Vom Ende aus zurückziehen wickelt den Faden auf
+  p = await punkt(loesung[6]);
+  await page.mouse.move(p.x, p.y);
+  await page.mouse.down();
+  for (let i = 5; i >= 3; i--) {
+    p = await punkt(loesung[i]);
+    await page.mouse.move(p.x, p.y, { steps: 3 });
+  }
+  await page.mouse.up();
   expect((await L()).pfad).toEqual(loesung.slice(0, 4));
+  // Pfeiltasten: ein Schritt zurück
+  await page.locator('.labyrinth').focus();
   await page.keyboard.press(taste(loesung[3], loesung[2]));
   expect((await L()).pfad).toEqual(loesung.slice(0, 3));
   // Nach Neustart: gleiches Labyrinth, gleicher Faden

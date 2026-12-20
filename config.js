@@ -99,7 +99,8 @@ export const CONFIG = {
     untertitel: 'Der Irrgarten',
     text: 'Fadenflug muss einen Flicken annähen, aber zwischen Garnrolle und Nadel liegt ein gesteppter Irrgarten, in dem sich schon ganze Ritterheere verlaufen haben.',
     anleitung: 'Zieh den roten Faden mit dem Finger von der Garnrolle bis ins Nadelöhr.',
-    notiz: 'Sackgasse? Zieh den Faden einfach ein Stück zurück.',
+    notiz: 'Sackgasse? Fass das Fadenende an und zieh es den Weg zurück.',
+    amEnde: 'Fass den Faden an seinem Ende an – beim roten Punkt.',
     geloest: 'Eingefädelt! Der Drache näht vor lauter Begeisterung gleich drei Flicken auf einmal an.',
     spalten: 9,
     zeilen: 7,
@@ -107,7 +108,7 @@ export const CONFIG = {
     kandidaten: 25,
     tipps: [
       'Manchmal hilft es, vom Nadelöhr aus rückwärts zu schauen, welcher Gang dorthin führt.',
-      'Du kannst den Faden an jeder Stelle wieder aufnehmen – tipp einfach auf ein Stück Faden und zieh von dort weiter.',
+      'Zum Zurückgehen fass das Fadenende an und zieh es den Weg zurück, den du gekommen bist. Den Rest des Fadens kannst du ruhig berühren, der bleibt liegen.',
     ],
   },
 
