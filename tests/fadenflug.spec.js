@@ -68,6 +68,7 @@ async function ribbleAuf(page) {
 }
 
 test('kompletter Durchlauf mit Screenshots', async ({ page }, testInfo) => {
+  test.slow(); // WebKit unter WSL braucht für den ganzen Durchlauf deutlich länger
   const fehler = fehlerWaechter(page);
   await page.goto('./?mock=1');
 
