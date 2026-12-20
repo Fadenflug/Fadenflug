@@ -1,6 +1,6 @@
 # Fadenflug
 
-Eine kleine Rätsel-Web-App (PWA) als Geschenk. Der Patchwork-Drache Fadenflug hütet einen sagenumwobenen Schatz. Wer dem roten Faden folgt, löst drei Prüfungen, sammelt drei Fäden (Codewörter) und erfährt am Ende, wo der Schatz versteckt ist.
+Eine kleine Rätsel-Web-App (PWA) als Geschenk. Der Patchwork-Drache Fadenflug hütet einen sagenumwobenen Schatz. Wer dem roten Faden folgt, löst vier Prüfungen, sammelt vier Fäden (Codewörter) und erfährt am Ende, wo der Schatz versteckt ist.
 
 **Live:** https://fadenflug.github.io/Fadenflug/
 
@@ -13,9 +13,10 @@ Eine kleine Rätsel-Web-App (PWA) als Geschenk. Der Patchwork-Drache Fadenflug h
 1. **Installation:** Anleitung für den Home-Bildschirm. Safari und die installierte App haben auf dem iPhone getrennte Speicher, deshalb kommt die Installation zuerst.
 2. **Das Siegel:** Die Wörter von der Einladungskarte öffnen den Brief des Drachen und die persönliche Begrüßung.
 3. **Farbenlehre:** sechs Garnrollen von dunkel nach hell sortieren
-4. **Fadenflug:** ein Flugspiel, in dem man 15 Knöpfe und Garnrollen sammelt und dem Steinschlag ausweicht. Währenddessen lädt im Hintergrund schon die Bilderkennung.
+4. **Irrgarten:** den roten Faden mit dem Finger von der Garnrolle durch ein gestepptes Labyrinth bis ins Nadelöhr ziehen. Jede Reise bekommt ein neues, zufälliges Labyrinth. Währenddessen lädt im Hintergrund schon die Bilderkennung.
 5. **Fotojagd:** Weihnachtsbaum, Kirche und Schwibbogen fotografieren. Die Bilderkennung (CLIP) läuft komplett auf dem Gerät.
-6. **Drachenhort:** Das Geheimnis wird aufgeribbelt, darunter liegen die Schatzkarte, eine Urkunde und ein Hintergrundbild zum Behalten.
+6. **Fadenflug:** ein Flugspiel als Höhepunkt, in dem man 15 Knöpfe und Garnrollen sammelt und dem Steinschlag ausweicht.
+7. **Drachenhort:** Das Geheimnis wird aufgeribbelt, darunter liegen die Schatzkarte, eine Urkunde und ein Hintergrundbild zum Behalten.
 
 ## Versteck eintragen
 
@@ -42,7 +43,7 @@ node tools/verschluesseln.mjs --name "Testperson" --adresse "Platzhalterweg 1, 0
   --stelle "Hinter dem Platzhalter" --lat 51.1657 --lon 10.4515 --kartenwort "TESTWORT PLATZHALTER"
 ```
 
-**Codewörter ändern:** Sie stehen in `config.js` unter `codewoerter`, in der Reihenfolge der Aufgaben (Garnrollen, Flugspiel, Fotojagd); diese Reihenfolge ist auch die im Schlüssel. Die Garnrollen-Aufgabe braucht genau sechs Buchstaben ohne Umlaute. Nach jeder Änderung musst du **`final.js` neu erzeugen**, sonst lässt sich das Versteck nicht mehr öffnen.
+**Codewörter ändern:** Sie stehen in `config.js` unter `codewoerter`, in der Reihenfolge der Aufgaben (Garnrollen, Irrgarten, Fotojagd, Flugspiel); diese Reihenfolge ist auch die im Schlüssel. Die Garnrollen-Aufgabe braucht genau sechs Buchstaben ohne Umlaute, die anderen sind frei. Nach jeder Änderung musst du **`final.js` neu erzeugen**, sonst lässt sich das Versteck nicht mehr öffnen.
 
 ## Einladungskarte
 

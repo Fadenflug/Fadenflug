@@ -68,6 +68,7 @@ const LEER = () => ({
   garn: { reihenfolge: null },
   foto: { gefunden: {}, fehl: {} },
   flug: { verloren: 0 },
+  labyrinth: { saat: null, pfad: null },
 });
 
 /** Der eigentliche Spielstand als ein Objekt (nach urlSchalterAnwenden laden). */

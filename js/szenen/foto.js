@@ -132,7 +132,7 @@ export function zeige(szene, app) {
     status.hidden = true;
     const zeigeFund = () => {
       unten.innerHTML = `<p class="rollen-hinweis" style="margin-top:18px">${esc(T.geloest)}</p>`;
-      unten.append(fadenGefunden(WORT, () => app.weiter('finale')));
+      unten.append(fadenGefunden(WORT, () => app.weiter('flug')));
     };
     if (sofort) zeigeFund();
     else warte(ruhig() ? 0 : 900).then(zeigeFund);

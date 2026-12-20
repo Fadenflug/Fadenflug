@@ -7,13 +7,14 @@ import * as install from './szenen/install.js';
 import * as siegel from './szenen/siegel.js';
 import * as begruessung from './szenen/begruessung.js';
 import * as garn from './szenen/garn.js';
+import * as labyrinth from './szenen/labyrinth.js';
 import * as foto from './szenen/foto.js';
 import * as flug from './szenen/flug.js';
 import * as finale from './szenen/finale.js';
 import * as nochmal from './szenen/nochmal.js';
 
-const SZENEN = { install, siegel, begruessung, garn, foto, flug, finale, nochmal };
-const REIHENFOLGE = ['siegel', 'begruessung', 'garn', 'flug', 'foto', 'finale', 'nochmal'];
+const SZENEN = { install, siegel, begruessung, garn, labyrinth, foto, flug, finale, nochmal };
+const REIHENFOLGE = ['siegel', 'begruessung', 'garn', 'labyrinth', 'foto', 'flug', 'finale', 'nochmal'];
 
 urlSchalterAnwenden();
 ladeSpiel();
@@ -36,8 +37,8 @@ function zeige(name) {
   aufraeumen = SZENEN[name].zeige(szene, app) || null;
   window.scrollTo(0, 0);
   aktualisiereKopf();
-  // Das Modell lädt schon während Garnrollen und Flugspiel im Hintergrund.
-  if (['begruessung', 'garn', 'flug', 'foto'].includes(name) && !spiel.geloest.foto) vorladen();
+  // Das Modell lädt schon während Garnrollen und Labyrinth im Hintergrund.
+  if (['begruessung', 'garn', 'labyrinth', 'foto'].includes(name) && !spiel.geloest.foto) vorladen();
 }
 
 const app = {

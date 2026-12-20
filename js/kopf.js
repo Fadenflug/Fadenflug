@@ -56,8 +56,9 @@ let gezeigt = -1;
 
 /** Fortschritt 0…1 (gelöste Aufgaben / 3). */
 export function aktualisiereKopf() {
-  const geloest = ['garn', 'foto', 'flug'].filter((k) => spiel.geloest[k]).length;
-  const anteil = geloest / 3;
+  const aufgaben = Object.keys(CONFIG.codewoerter);
+  const geloest = aufgaben.filter((k) => spiel.geloest[k]).length;
+  const anteil = geloest / aufgaben.length;
   const anzahl = Math.round(anteil * STICHE.length);
   const neuAb = gezeigt < 0 ? anzahl : Math.min(gezeigt, anzahl);
   $('#stickrahmen').innerHTML = rahmenSVG(anzahl, neuAb);
@@ -65,7 +66,7 @@ export function aktualisiereKopf() {
   const startbonus = spiel.stufe === 'siegel' ? 0 : 4;
   const faden = Math.min(100, startbonus + anteil * 92 + (spiel.stufe === 'finale' ? 4 : 0));
   $('#faden .faden-rot').style.strokeDasharray = `${faden} 100`;
-  $('#stickrahmen').setAttribute('aria-label', `Stickrahmen: ${geloest} von 3 Fäden gefunden`);
+  $('#stickrahmen').setAttribute('aria-label', `Stickrahmen: ${geloest} von ${aufgaben.length} Fäden gefunden`);
 }
 
 /** Kleiner Statustext rechts im Kopf (z. B. Ladefortschritt des Drachenauges). */

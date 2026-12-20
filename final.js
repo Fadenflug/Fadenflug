@@ -3,14 +3,14 @@
 // FINAL: Schlüssel aus den Codewörtern (config.js) plus Kartenwort.
 export const WILLKOMMEN = {
   "iterations": 600000,
-  "salt": "HU8MBp+m7iF67mJPvr7rkQ==",
-  "iv": "0YXYdW24JM/qzwQH",
-  "data": "BEsYiJZ6tbHlM+JSLH04S9Qu0jYmwEegBBDxBZllzPbQW2HRPSC5kogrIe94ZPkm"
+  "salt": "C27FeeJcaoQcWM7fwAxkpw==",
+  "iv": "YhLqwa0+w3UsMjwu",
+  "data": "SAW2NT0TbcQsKwsHgBbADH86I8kbWgGZwZojTQ7xr0jVDY2rV2pUTmWM4xcWmlFa"
 };
 
 export const FINAL = {
   "iterations": 600000,
-  "salt": "6ZZ1H+YT+cgEzLJprjrtbg==",
-  "iv": "AIlWc+aEkO0WJqEt",
-  "data": "2ring4PmlBmg1VgpFEU0Pvt5L9PAULO75wtbpPnzJy6aB8o5Hb45g60+OMjK43pGDiQWjzQVlYbzT5IbFDPMoz9mi2Og0eeZbjCt9aovs/bO0gYK4kaAqE41sKUlyOSFWywZM7BP7OuFQvGJhvarMIK8yqyYIdCd1+QlOTFVSXOSaty0YRG8ILA="
+  "salt": "Tr/LXJJOtliS6WP8HjWPSA==",
+  "iv": "aUCj9C4XNYf3yNER",
+  "data": "anlPZH/WrU93rdjuPdbNNm5kyuccNav6ZiOyIq14ziU52beFsG4muQXndGlKUhrbTpPNg+Wxo7fq2/ClPxURpcTqk+Y6spoMSFk7lLfAtwsxq8iR+Y8b8+F3vYqjIpm8Rznda42k4aGdQBbG/HH8P+XZQ6Deonnd0H0taIhlD+r5zxed8vCtv48="
 };

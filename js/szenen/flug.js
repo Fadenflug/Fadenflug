@@ -1,4 +1,4 @@
-// Aufgabe 2 – Fadenflug: Canvas-Flugspiel. Knöpfe und Garnrollen sammeln,
+// Aufgabe 4 – Fadenflug: Canvas-Flugspiel. Knöpfe und Garnrollen sammeln,
 // dem Steinschlag ausweichen. Unbegrenzte Versuche, nach jeder Niederlage leichter.
 import { CONFIG } from '../../config.js';
 import { flugFluegel, flugKoerper } from '../drache.js';
@@ -140,7 +140,7 @@ export function zeige(szene, app) {
 
   function zeigeGeloest() {
     unten.innerHTML = `<p class="rollen-hinweis" style="margin-top:12px">${esc(T.geloest)}</p>`;
-    unten.append(fadenGefunden(WORT, () => app.weiter('foto')));
+    unten.append(fadenGefunden(WORT, () => app.weiter('finale')));
   }
 
   if (spiel.geloest.flug) zeigeGeloest();

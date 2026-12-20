@@ -99,7 +99,7 @@ export function zeige(szene, app) {
     });
     hinweis.textContent = T.geloest;
     const fund = () =>
-      unten.replaceChildren(fadenGefunden(WORT, () => app.weiter('flug')));
+      unten.replaceChildren(fadenGefunden(WORT, () => app.weiter('labyrinth')));
     if (sofort) fund();
     else warte(ruhig() ? 0 : 1400).then(fund);
   }

@@ -19,11 +19,12 @@ export const CONFIG = {
   },
 
   // Reihenfolge = Reihenfolge der Aufgaben. Der Schlüssel des Verstecks
-  // besteht aus diesen drei Wörtern plus dem Kartenwort.
+  // besteht aus diesen Wörtern plus dem Kartenwort.
   codewoerter: {
     garn: 'MASCHE',
-    flug: 'DRACHENFLUG',
+    labyrinth: 'NADELÖHR',
     foto: 'LICHTERGLANZ',
+    flug: 'DRACHENFLUG',
   },
 
   allgemein: {
@@ -72,7 +73,7 @@ export const CONFIG = {
     absaetze: [
       'Hoch über den Wolken zieht ein Drache seine Kreise: Fadenflug, genäht aus den Flicken vergessener Festgewänder, mit zwei Knopfaugen, bei deren Anblick schon Könige weinen mussten.',
       'In seinem Hort ruht ein sagenumwobener Schatz. Gelehrte nennen ihn unbezahlbar, andere: unbeschreiblich. Und heute, {name}, soll er dir gehören.',
-      'Folge dem roten Faden: drei Prüfungen, drei Fäden. Bist du bereit?',
+      'Folge dem roten Faden: vier Prüfungen, vier Fäden. Bist du bereit?',
     ],
     knopf: 'Ich folge dem Faden',
   },
@@ -90,6 +91,21 @@ export const CONFIG = {
     tipps: [
       'Dunkel gehört nach links, hell nach rechts. Wie ein Sonnenaufgang, nur aus Garn.',
       'Ganz links die Aubergine, fast schwarz. Ganz rechts die Creme, beinahe weiß. Dazwischen steigt es von Bordeaux über Rot und Kupfer zu Gold.',
+    ],
+  },
+
+  labyrinth: {
+    titel: 'Zweite Prüfung',
+    untertitel: 'Der Irrgarten',
+    text: 'Fadenflug muss einen Flicken annähen, aber zwischen Garnrolle und Nadel liegt ein gesteppter Irrgarten, in dem sich schon ganze Ritterheere verlaufen haben.',
+    anleitung: 'Zieh den roten Faden mit dem Finger von der Garnrolle bis ins Nadelöhr.',
+    notiz: 'Sackgasse? Zieh den Faden einfach ein Stück zurück.',
+    geloest: 'Eingefädelt! Der Drache näht vor lauter Begeisterung gleich drei Flicken auf einmal an.',
+    spalten: 7,
+    zeilen: 9,
+    tipps: [
+      'Manchmal hilft es, vom Nadelöhr aus rückwärts zu schauen, welcher Gang dorthin führt.',
+      'Du kannst den Faden an jeder Stelle wieder aufnehmen – tipp einfach auf ein Stück Faden und zieh von dort weiter.',
     ],
   },
 
@@ -155,7 +171,7 @@ export const CONFIG = {
   },
 
   flug: {
-    titel: 'Zweite Prüfung',
+    titel: 'Vierte Prüfung',
     untertitel: 'Der Fadenflug',
     text: 'Steig auf den Rücken des Drachen! Sammle {ziel} Knöpfe und Garnrollen für seinen Hort – und weich dem Steinschlag aus.',
     sammeln: 'Sammeln',
@@ -187,7 +203,7 @@ export const CONFIG = {
   finale: {
     titel: 'Der Drachenhort',
     intro: 'Der Moment ist gekommen …',
-    text: 'Drei Fäden hast du gefunden. Fadenflug knüpft sie zu einem einzigen roten Faden, und tief im Inneren des Berges öffnet sich ein Tor, das seit Jahrhunderten keine Menschenseele durchschritten hat.',
+    text: 'Vier Fäden hast du gefunden. Fadenflug knüpft sie zu einem einzigen roten Faden, und tief im Inneren des Berges öffnet sich ein Tor, das seit Jahrhunderten keine Menschenseele durchschritten hat.',
     knopf: 'Den Hort betreten',
     oeffnen: 'Das Tor öffnet sich …',
     karteFrage: 'Hast du deine Karte noch zur Hand?',
