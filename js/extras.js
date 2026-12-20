@@ -208,9 +208,10 @@ export async function hintergrundbild() {
   ctx.lineWidth = 7;
   ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.moveTo(-20, 1180);
-  ctx.bezierCurveTo(300, 1060, 260, 1420, 520, 1380);
-  ctx.bezierCurveTo(760, 1340, 640, 1700, 820, 1760);
+  // vom linken Rand in einer Schlaufe bis in die linke Pfote des Drachen
+  ctx.moveTo(-20, 1240);
+  ctx.bezierCurveTo(250, 1140, 330, 1470, 210, 1600);
+  ctx.bezierCurveTo(110, 1720, 300, 1930, 536, 1885);
   ctx.stroke();
 
   const dr = await drachenBild(900);

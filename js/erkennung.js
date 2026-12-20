@@ -47,6 +47,7 @@ async function ladeEcht() {
   env.allowLocalModels = false;
   const dateien = new Map();
   return pipeline('zero-shot-image-classification', MODELL, {
+    dtype: 'q8', // onnx/model_quantized.onnx (ca. 154 MB)
     progress_callback: (e) => {
       if (e.status === 'progress' && e.file) {
         dateien.set(e.file, { geladen: e.loaded || 0, gesamt: e.total || 0 });

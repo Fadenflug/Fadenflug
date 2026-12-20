@@ -188,6 +188,7 @@ export function zeige(szene, app) {
 
   async function zeigeSchatzkarte(inhalt, sofort) {
     const rest = $('#hort-rest', szene);
+    $('.strickstueck-huelle', szene)?.classList.add('offen');
     const appleMaps = `https://maps.apple.com/?ll=${inhalt.lat},${inhalt.lon}&q=${encodeURIComponent(inhalt.adresse)}`;
     rest.innerHTML = `<section class="karte">
         <div class="karte-leaflet" id="karte-leaflet" role="region" aria-label="Karte"></div>

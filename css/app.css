@@ -520,6 +520,7 @@ body:not(.debug) .debug-marke { display: none; }
 .faeden-liste span { font: 600 14px/1 var(--sans); letter-spacing: 0.12em; padding: 8px 12px; border-radius: 6px; background: #f7ead0; color: var(--rot); border: 1px dashed rgba(179, 51, 47, 0.5); }
 
 .strickstueck-huelle { position: relative; margin: 10px 0 86px; }
+.strickstueck-huelle.offen { margin-bottom: 0; transition: margin 0.4s; }
 .geheimnis { position: relative; padding: 26px 20px; text-align: center; }
 .geheimnis .adresse { font: 600 clamp(22px, 6.4vw, 28px)/1.25 var(--serif); margin: 6px 0 14px; }
 .geheimnis .stelle { font: italic 400 20px/1.4 var(--serif); color: var(--gruen); margin: 4px 0 0; }
