@@ -291,11 +291,11 @@ async function starteSpiel(gewonnen) {
   }
 
   // ---- Spawnen ----
-  function spawne(art) {
+  function spawne(art, festX = null) {
     const gr = (istGut(art) ? Math.max(40, W * 0.125) : Math.max(52, W * 0.16)) * (istGut(art) ? 1 : 0.85 + Math.random() * 0.3);
-    let px = gr / 2 + Math.random() * (W - gr);
+    let px = festX ?? gr / 2 + Math.random() * (W - gr);
     if (MOCK && istGut(art)) px = x;
-    for (let versuch = 0; versuch < 6; versuch++) {
+    for (let versuch = 0; versuch < 6 && festX === null; versuch++) {
       const stoert = dinge.some((d) => d.y < gr * 1.6 && Math.abs(d.x - px) < (d.gr + gr) * 0.6);
       if (!stoert) break;
       px = gr / 2 + Math.random() * (W - gr);
@@ -348,7 +348,20 @@ async function starteSpiel(gewonnen) {
       tKnopf = MOCK ? 1e9 : P.knopfAbstand * (0.75 + Math.random() * 0.5);
     }
     if (tHindernis <= 0) {
-      spawne(STEINE[(Math.random() * STEINE.length) | 0]);
+      const zufallsStein = () => STEINE[(Math.random() * STEINE.length) | 0];
+      spawne(zufallsStein());
+      // Doppelstein: ein zweiter Stein in derselben Reihe, mit einer Lücke, durch die der Drache passt
+      if (Math.random() < (P.doppelt || 0) * leichter) {
+        const erster = dinge[dinge.length - 1];
+        const luecke = s * 0.95 + erster.gr * 0.9;
+        const seiten = [erster.x - luecke, erster.x + luecke].filter((px) => px > s * 0.3 && px < W - s * 0.3);
+        if (seiten.length) {
+          spawne(zufallsStein(), seiten[(Math.random() * seiten.length) | 0]);
+          dinge[dinge.length - 1].vFaktor = erster.vFaktor;
+          dinge[dinge.length - 1].drift = 0;
+          erster.drift = 0;
+        }
+      }
       tHindernis = (P.hindernisAbstand / leichter) * (0.7 + Math.random() * 0.6);
     }
     // Bewegen & Kollision

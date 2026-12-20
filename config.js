@@ -192,14 +192,16 @@ export const CONFIG = {
     spiel: {
       ziel: 15, // Knöpfe und Garnrollen bis zum Sieg
       leben: 3,
-      tempo: 0.34, // Weltgeschwindigkeit in Bildschirmhöhen pro Sekunde
-      tempoZuwachs: 0.004, // pro gesammeltem Teil
+      // Am Anfang bewusst schwer; jede Niederlage macht es leichter (bis zur Untergrenze).
+      tempo: 0.46, // Weltgeschwindigkeit in Bildschirmhöhen pro Sekunde
+      tempoZuwachs: 0.008, // pro gesammeltem Teil
       lenkTempo: 1.15, // Bildschirmbreiten pro Sekunde
       knopfAbstand: 1.25, // Sekunden zwischen zwei Sammelstücken
-      hindernisAbstand: 1.05, // Sekunden zwischen zwei Hindernissen
-      erleichterung: 0.88, // Faktor nach jedem verlorenen Versuch
-      untergrenze: 0.55, // so leicht wird es höchstens
-      schonzeit: 1.6, // Sekunden Unverwundbarkeit nach einem Treffer
+      hindernisAbstand: 0.55, // Sekunden zwischen zwei Hindernissen
+      doppelt: 0.3, // Anteil der Doppelsteine (zwei Steine nebeneinander mit Lücke)
+      erleichterung: 0.85, // Faktor nach jedem verlorenen Versuch
+      untergrenze: 0.45, // so leicht wird es höchstens
+      schonzeit: 1.0, // Sekunden Unverwundbarkeit nach einem Treffer
     },
   },
 
