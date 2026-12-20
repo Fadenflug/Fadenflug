@@ -1,22 +1,46 @@
 # Fadenflug
 
-Eine kleine Rätsel-Web-App (PWA) als Geschenk. Der Patchwork-Drache Fadenflug hütet einen sagenumwobenen Schatz. Wer dem roten Faden folgt, löst vier Prüfungen, sammelt vier Fäden (Codewörter) und erfährt am Ende, wo der Schatz versteckt ist.
+Eine kleine Rätsel-Web-App (PWA) als Geschenk. Der Patchwork-Drache Fadenflug hütet einen sagenumwobenen Schatz. Wer dem roten Faden folgt, löst vier Prüfungen, sammelt dabei vier Fäden (Codewörter) und erfährt am Ende, wo der Schatz versteckt ist.
 
 **Live:** https://fadenflug.github.io/Fadenflug/
 
-- Rein statisch: Vanilla JS mit ES-Modulen, HTML, CSS, ohne Build-Schritt
-- Alle Texte, Codewörter, Foto-Motive, Schwellenwerte, Spielparameter und Farben stehen in [`config.js`](config.js)
-- Das Versteck liegt verschlüsselt in [`final.js`](final.js) (PBKDF2 mit 600 000 Iterationen, dann AES-GCM)
+- Rein statisch: Vanilla JS mit ES-Modulen, HTML und CSS, ohne Build-Schritt. Node.js braucht es nur für Hilfsskripte und Tests.
+- Alle Texte, Codewörter, Foto-Motive, Schwellenwerte, Spielparameter und Farben stehen in [`config.js`](config.js).
+- Das Versteck liegt verschlüsselt in [`final.js`](final.js): PBKDF2 mit 600 000 Iterationen, dann AES-GCM.
 
 ## Ablauf
 
-1. **Installation:** Anleitung für den Home-Bildschirm. Safari und die installierte App haben auf dem iPhone getrennte Speicher, deshalb kommt die Installation zuerst.
-2. **Das Siegel:** Die Wörter von der Einladungskarte öffnen den Brief des Drachen und die persönliche Begrüßung.
-3. **Farbenlehre:** sechs Garnrollen von dunkel nach hell sortieren
-4. **Irrgarten:** den roten Faden mit dem Finger von der Garnrolle durch ein gestepptes Labyrinth bis ins Nadelöhr ziehen. Jede Reise bekommt ein neues, zufälliges Labyrinth. Währenddessen lädt im Hintergrund schon die Bilderkennung.
-5. **Fotojagd:** Weihnachtsbaum, Kirche und Schwibbogen fotografieren. Die Bilderkennung (CLIP) läuft komplett auf dem Gerät.
-6. **Fadenflug:** ein Flugspiel als Höhepunkt, in dem man 15 Knöpfe und Garnrollen sammelt und dem Steinschlag ausweicht.
-7. **Drachenhort:** Das Geheimnis wird aufgeribbelt, darunter liegen die Schatzkarte, eine Urkunde und ein Hintergrundbild zum Behalten.
+1. **Installation:** eine bebilderte Anleitung für den Home-Bildschirm.
+   - Auf dem iPhone deckt sie beide Varianten ab: Teilen-Symbol unten oder (ab iOS 26) „•••“ → „Teilen“.
+   - In Chrome auf iOS erscheint ein eigener Hinweis, unter Android ein Installieren-Knopf.
+   - Safari und die installierte App haben getrennte Speicher, deshalb kommt die Installation zuerst. „Ohne Installation weiterspielen“ ist immer möglich.
+2. **Das Siegel:** Die Wörter von der Einladungskarte öffnen den Brief des Drachen. Danach folgt die persönliche Begrüßung mit dem entschlüsselten Namen. Ab hier lädt im Hintergrund die Bilderkennung.
+3. **Erste Prüfung – Farbenlehre:** sechs Garnrollen per Antippen von dunkel nach hell sortieren. Codewort `MASCHE`.
+4. **Zweite Prüfung – Irrgarten:** den roten Faden mit dem Finger von der Garnrolle durch ein gestepptes Labyrinth bis ins Nadelöhr ziehen. Codewort `NADELÖHR`.
+   - Der Faden lässt sich nur an seinem Ende anfassen und nur den eigenen Weg zurückziehen.
+   - Jede Reise bekommt ein neues, zufälliges Labyrinth. Innerhalb einer Reise bleibt es gleich, auch nach einem Neustart.
+5. **Dritte Prüfung – Fotojagd:** Weihnachtsbaum, Kirche und Schwibbogen fotografieren, in beliebiger Reihenfolge. Codewort `LICHTERGLANZ`.
+   - Die Bilderkennung (CLIP) läuft komplett auf dem Gerät.
+   - Nach zwei Fehlversuchen erscheint ein frecher „Doch, das ist …!“-Knopf.
+   - Ist die Erkennung nicht verfügbar, gilt das „Ehrenwort!“.
+6. **Vierte Prüfung – Fadenflug:** ein Flugspiel als Höhepunkt. Codewort `DRACHENFLUG`.
+   - Man sammelt 15 Knöpfe und Garnrollen und weicht dem Steinschlag aus. Der Drache hat 3 Leben (Flammen).
+   - Am Anfang ist das Spiel bewusst schwer und wird nach jeder Niederlage leichter.
+7. **Drachenhort:** Das Geheimnis wird aufgeribbelt. Darunter liegen:
+   - die Schatzkarte (OpenStreetMap, „In Karten öffnen“ für Apple Maps)
+   - eine Urkunde und ein Handy-Hintergrundbild zum Behalten
+   - ganz unten **„Reise erneut antreten“**: Eine eigene Seite von Fadenflug startet alles noch einmal, ohne Siegel. Name und Kartenwort bleiben dabei erhalten.
+
+Jede Prüfung hat zwei gestaffelte Tipps. Im Stickrahmen oben links wächst mit jeder gelösten Prüfung eine Kreuzstich-Schneeflocke, und der rote Faden darunter zeigt den Fortschritt.
+
+## Vor der Übergabe
+
+- [ ] Alle Aufgaben und Codewörter stehen fest. Jede spätere Änderung an den Codewörtern macht `final.js` ungültig.
+- [ ] Die App einmal komplett auf dem iPhone durchgespielt (siehe [Auf dem iPhone testen](#auf-dem-iphone-testen)).
+- [ ] Die Bilderkennung mit echten Fotos geprüft, bei Bedarf Schwellenwerte angepasst (siehe [Anpassen](#anpassen)).
+- [ ] Das echte `final.js` erzeugt, committet und gepusht (siehe nächster Abschnitt).
+- [ ] Das Kartenwort gut leserlich auf die Einladungskarte geschrieben und den QR-Code aufgeklebt bzw. gedruckt.
+- [ ] Mit Karte und frischem Spielstand einmal getestet, ob das Siegel aufgeht.
 
 ## Versteck eintragen
 
@@ -27,34 +51,100 @@ npm install                      # einmalig
 node tools/verschluesseln.mjs
 ```
 
-1. **Daten eingeben:** Name, optionaler persönlicher Gruß, Adresse, genaue Stelle im Haus und optionaler Zusatztext.
-2. **Koordinaten:** Auf Wunsch ermittelt das Skript sie einmalig über OpenStreetMap (Nominatim) und zeigt den gefundenen Ort samt Kontroll-Link an. **Prüf den Ort**, bevor du bestätigst. Alternativ gibst du `lat`/`lon` von Hand ein.
-3. **Kartenwort wählen:** Am besten lässt du dir **drei zufällige Wörter** vorschlagen. Das Kartenwort trägt die ganze Sicherheit, denn die Codewörter stehen öffentlich in `config.js`. Weihnachtliche Wörter oder nur zwei Wörter lassen sich in Stunden bis Sekunden erraten. Drei zufällige Wörter aus der Liste halten auf einer starken Grafikkarte Jahre.
-4. **Kartenwort eingeben:** zweimal, die Eingabe bleibt unsichtbar. Groß-/Kleinschreibung, Leerzeichen, Bindestriche und Umlaute spielen keine Rolle: „Mantel Ziegel Wolke“, „mantelziegelwolke“ und „MANTEL-ZIEGEL-WOLKE“ sind gleich. **Die Reihenfolge der Wörter zählt.** Die App bittet deshalb um die Wörter „in der Reihenfolge von der Karte, mit Leerzeichen dazwischen“.
-5. **Ergebnis:** Das Skript schreibt `final.js` und prüft es per Probe-Entschlüsselung.
-6. **Kartenwort auf die Karte schreiben:** gut leserlich, danach `final.js` committen und pushen.
+1. **Daten eingeben:** Vorname, optionaler persönlicher Gruß, Adresse, genaue Stelle im Haus und optionaler Zusatztext für das Finale.
+2. **Koordinaten:**
+   - Auf Wunsch ermittelt das Skript sie einmalig über OpenStreetMap (Nominatim) und zeigt den gefundenen Ort samt Kontroll-Link an. **Prüf den Ort**, bevor du bestätigst.
+   - Alternativ gibst du `lat` und `lon` von Hand ein.
+3. **Kartenwort wählen:** Am besten lässt du dir **drei zufällige Wörter** vorschlagen.
+   - Das Kartenwort trägt die ganze Sicherheit, denn die Codewörter stehen öffentlich in `config.js`.
+   - Weihnachtliche Wörter oder nur zwei Wörter lassen sich in Stunden bis Sekunden erraten. Drei zufällige Wörter aus der Liste (6 613 Wörter, rund 38 Bit) halten auf einer starken Grafikkarte Jahre.
+4. **Kartenwort eingeben:** zweimal, die Eingabe bleibt unsichtbar.
+   - Groß- und Kleinschreibung, Leerzeichen, Bindestriche und Umlaute spielen keine Rolle: „Mantel Ziegel Wolke“, „mantelziegelwolke“ und „MANTEL-ZIEGEL-WOLKE“ sind gleich.
+   - **Die Reihenfolge der Wörter zählt.** Die App bittet deshalb um die Wörter „in der Reihenfolge von der Karte, mit Leerzeichen dazwischen“.
+5. **Ergebnis:** Das Skript liest die Codewörter aus `config.js`, schreibt `final.js` und prüft beide Inhalte per Probe-Entschlüsselung.
+6. **Kartenwort auf die Karte schreiben**, danach `final.js` committen und pushen.
 
 > ⚠️ Jedes jemals committete `final.js` bleibt dauerhaft in der Git-Historie. Ins Repo kommen deshalb nur das Platzhalter-`final.js` (zum Testen) und das **echte, mit dem Kartenwort erzeugte**. Niemals eine Zwischenversion mit schwachem Kartenwort.
 
-Das Platzhalter-`final.js` im Repo wurde so erzeugt (Kartenwort `TESTWORT PLATZHALTER`):
+Das Platzhalter-`final.js` im Repo wurde so erzeugt. Damit öffnet **`TESTWORT PLATZHALTER`** das Siegel, und die Begrüßung lautet „Testperson“.
 
 ```bash
 node tools/verschluesseln.mjs --name "Testperson" --adresse "Platzhalterweg 1, 00000 Musterstadt" \
   --stelle "Hinter dem Platzhalter" --lat 51.1657 --lon 10.4515 --kartenwort "TESTWORT PLATZHALTER"
 ```
 
-**Codewörter ändern:** Sie stehen in `config.js` unter `codewoerter`, in der Reihenfolge der Aufgaben (Garnrollen, Irrgarten, Fotojagd, Flugspiel); diese Reihenfolge ist auch die im Schlüssel. Die Garnrollen-Aufgabe braucht genau sechs Buchstaben ohne Umlaute, die anderen sind frei. Nach jeder Änderung musst du **`final.js` neu erzeugen**, sonst lässt sich das Versteck nicht mehr öffnen.
+**Codewörter ändern:** Sie stehen in `config.js` unter `codewoerter`, in der Reihenfolge der Aufgaben: Garnrollen, Irrgarten, Fotojagd, Flugspiel. In dieser Reihenfolge gehen sie auch in den Schlüssel ein. Das Garnrollen-Wort braucht genau sechs Buchstaben ohne Umlaute, die anderen sind frei. Nach jeder Änderung musst du **`final.js` neu erzeugen**, sonst lässt sich das Versteck nicht mehr öffnen.
 
 ## Einladungskarte
 
 Auf die Karte gehören zwei Dinge:
 
 - ein **QR-Code** zur App: `https://fadenflug.github.io/Fadenflug/`
-- das **handgeschriebene Kartenwort**
+- das **handgeschriebene Kartenwort**, also die Wörter in der richtigen Reihenfolge
 
-Den QR-Code erzeugst du am besten offline, zum Beispiel mit `qrencode -s 12 -o qr.png "https://fadenflug.github.io/Fadenflug/"` (Paket `qrencode`) oder mit `npx qrcode -o qr.png "https://fadenflug.github.io/Fadenflug/"`. Danach den Code einmal mit dem Handy testen.
+Den QR-Code erzeugst du am besten offline, zum Beispiel so:
 
-## Lokal testen
+- mit `qrencode -s 12 -o qr.png "https://fadenflug.github.io/Fadenflug/"` (Paket `qrencode`)
+- oder mit `npx qrcode -o qr.png "https://fadenflug.github.io/Fadenflug/"`
+
+Danach den Code einmal mit dem Handy testen.
+
+## Auf dem iPhone testen
+
+1. **Installieren:** Die Seite in Safari öffnen und über Teilen → „Zum Home-Bildschirm“ installieren.
+2. **Siegel öffnen:** Solange das Platzhalter-`final.js` live ist, öffnet `TESTWORT PLATZHALTER` das Siegel.
+3. **Verstecktes Menü:** In der installierten App gibt es keine Adresszeile. Dort öffnet **siebenmaliges schnelles Tippen auf den Stickrahmen** oben links die „Werkstatt des Drachen“ mit „Debug an/aus“ und „Alles zurücksetzen“.
+4. **Updates:** Nach einem Update lädt die installierte App die neue Fassung beim nächsten Öffnen. Zeigt sie noch die alte, schließ die App einmal ganz und öffne sie neu. Wenn sich Aufgaben oder deren Reihenfolge geändert haben, setz den Spielstand über das versteckte Menü zurück.
+5. **Getrennte Speicher:** Safari und die installierte App speichern unabhängig voneinander. `?reset` in Safari setzt die App also nicht zurück, das geht nur über das versteckte Menü.
+
+## Anpassen
+
+Alles Folgende steht in [`config.js`](config.js). Nach Änderungen bitte `npm run version` ausführen (siehe [Entwicklung](#entwicklung)).
+
+### Bilderkennung (`foto`)
+
+- **`schwelle`** (Start 0.35): Ein Foto gilt als erkannt, wenn ein Ziel-Label auf Platz 1 liegt **oder** die Ziel-Labels zusammen mindestens diesen Wert erreichen. Zusätzlich muss das gesuchte Motiv vor jedem anderen Motiv liegen (siehe unten).
+- **`motive[].labels`**: englische Beschreibungen pro Motiv, jeweils mit dem Muster `a photo of {}.`
+- **`ablenker`**: Vergleichslabels. Keins davon sollte einem Zielmotiv zu ähnlich sein.
+- **Die anderen Motive zählen als Gegenkandidaten:** Sonst würde ein beleuchteter Weihnachtsbaum auch als Schwibbogen durchgehen.
+  - Getestet mit 16 freien Fotos von Wikimedia Commons (6 Bäume, 6 Kirchen, 4 Schwibbögen): 0 Fehlentscheidungen bei 48 Prüfungen.
+  - Die alte Logik ohne Gegenkandidaten hatte alle 6 Bäume als Schwibbogen akzeptiert.
+
+Mit `?debug` (oder über das versteckte Menü) zeigt die App nach jedem Foto die Top 5, die Summe der Ziel-Labels und das stärkste andere Motiv. So lassen sich die Werte mit echten Fotos einstellen.
+
+Das Modell (`Xenova/clip-vit-base-patch32`, quantisiert, ca. 150 MB):
+
+- **Laden:** Es lädt beim ersten Mal aus dem Netz, ab der Begrüßung im Hintergrund, und bleibt danach im Browser-Cache.
+- **Absturz:** Stürzt die App beim Laden oder Erkennen ab (Speichermangel auf älteren iPhones), merkt sie sich das. Beim nächsten Start bietet sie dann „Ehrenwort!“ und „Nochmal versuchen“ an, statt es erneut automatisch zu laden.
+
+### Irrgarten (`labyrinth`)
+
+- **`spalten`** und **`zeilen`** (9 × 7): die Größe. Bei mehr Feldern werden die Felder kleiner und schwerer mit dem Finger zu treffen.
+- **`kandidaten`** (25): Aus so vielen zufälligen Labyrinthen wird das mit dem längsten Lösungsweg genommen. Mehr ergibt schwerere Labyrinthe, `1` reinen Zufall.
+
+### Flugspiel (`flug.spiel`)
+
+| Wert | Start | Bedeutung |
+| --- | --- | --- |
+| `ziel` | 15 | Knöpfe und Garnrollen bis zum Sieg |
+| `leben` | 3 | Treffer, bis die Runde verloren ist |
+| `tempo` | 0.46 | Geschwindigkeit in Bildschirmhöhen pro Sekunde |
+| `tempoZuwachs` | 0.008 | zusätzliches Tempo pro gesammeltem Teil |
+| `hindernisAbstand` | 0.55 | Sekunden zwischen zwei Steinen |
+| `doppelt` | 0.3 | Anteil der Doppelsteine (zwei nebeneinander mit Lücke) |
+| `schonzeit` | 1.0 | Sekunden Unverwundbarkeit nach einem Treffer |
+| `erleichterung` | 0.85 | Nach jeder Niederlage werden Tempo, Steindichte und Doppelsteine mit diesem Faktor multipliziert. |
+| `untergrenze` | 0.45 | Leichter wird es nicht |
+
+### Texte
+
+Alle Texte stehen in `config.js`, sortiert nach Bildschirmen: `install`, `siegel`, `begruessung`, `garn`, `labyrinth`, `foto`, `flug`, `finale`, `nochmal` und `menue`. `{name}` wird durch den entschlüsselten Namen ersetzt. Vor dem Siegel spricht die App neutral („Hallo du!“).
+
+## Entwicklung
+
+**Node.js** braucht es nur für Hilfsskripte und Tests. Unter WSL zum Beispiel per `mamba create -n fadenflug nodejs` und dann `mamba activate fadenflug`.
+
+**Lokal starten:**
 
 ```bash
 python3 -m http.server 8080
@@ -63,7 +153,7 @@ python3 -m http.server 8080
 
 | URL-Schalter | Wirkung |
 | --- | --- |
-| `?mock=1` | Bilderkennung als Mock: Ein Foto mit „baum“, „kirche“ oder „bogen“ im Dateinamen wird erkannt, alles andere nicht. Das Flugspiel endet nach 1 Knopf. |
+| `?mock=1` | Mock statt Bilderkennung: Ein Foto mit „baum“, „kirche“ oder „bogen“ im Dateinamen gilt als dieses Motiv, alles andere als nichts. Das Flugspiel endet nach 1 Sammelstück (ohne Steine). Das Labyrinth bietet einen Test-Hook (`window.__fadenflugLabyrinth`). |
 | `?mock=kaputt` | Das Modell gilt als nicht verfügbar, es bleibt der Ehrenwort-Weg. |
 | `?debug` | Debug an: Die Fotojagd zeigt die Top-5-Labels mit Prozentwerten. `?debug=0` schaltet es aus. |
 | `?reset` | Setzt den gesamten Spielstand zurück. |
@@ -71,45 +161,47 @@ python3 -m http.server 8080
 **Automatische Tests** (Playwright, Chromium und WebKit, 390 × 844 mit Touch):
 
 ```bash
-npx playwright install chromium webkit   # einmalig, ggf. mit „install-deps“
+npx playwright install chromium webkit   # einmalig; fehlen Systembibliotheken: sudo npx playwright install-deps
 npm test
 ```
 
-Die Tests spielen das ganze Spiel durch und speichern Screenshots von jedem Bildschirm unter `screenshots/`. Dieser Ordner wird nie committet.
+- **Abgedeckt** sind der ganze Durchlauf mit Screenshots von jedem Bildschirm, die Rückfrage nach dem Kartenwort im Finale, „Reise erneut antreten“, der Absturzschutz, das versteckte Menü, die Labyrinth-Regeln, die Fotojagd und das Layout bei 360 px.
+- **Screenshots** landen in `screenshots/`. Dieser Ordner wird nie committet.
 
 **Nach Änderungen an App-Dateien** führst du `npm run version` aus. Das aktualisiert die Cache-Version im Service Worker, damit installierte Apps die neue Fassung laden. Die Tests prüfen das.
 
-## GitHub Pages
+**Weitere Hilfsskripte:**
 
-Settings → Pages → Source „Deploy from a branch“ → Branch `main`, Ordner `/`. Nach etwa einer Minute ist die App unter https://fadenflug.github.io/Fadenflug/ erreichbar.
+- `npm run icons` rendert die App-Icons aus dem Drachen-SVG (`js/drache.js`).
+- `npm run vendor` kopiert Schriften und Leaflet aus `node_modules` ins Repo.
 
-## Auf dem iPhone testen
+**Projektaufbau:**
 
-1. Die Seite in Safari öffnen, ruhig mit `?debug`, und über Teilen → „Zum Home-Bildschirm“ installieren.
-2. In der installierten App gibt es keine Adresszeile. Dort öffnet **siebenmaliges schnelles Tippen auf den Stickrahmen** oben links die „Werkstatt des Drachen“ mit „Debug an/aus“ und „Alles zurücksetzen“.
-3. Safari und die installierte App haben getrennte Speicher. `?reset` in Safari setzt die App also nicht zurück, das geht nur über das versteckte Menü.
+```
+index.html, manifest.webmanifest, sw.js, robots.txt
+config.js            Texte, Codewörter, Parameter
+final.js             verschlüsseltes Versteck (erzeugt)
+lib/schatz.js        PBKDF2 + AES-GCM (Browser und Node)
+js/main.js           Ablaufsteuerung
+js/kopf.js           Stickrahmen, roter Faden, verstecktes Menü
+js/erkennung.js      Bilderkennung mit Absturzschutz und Mock
+js/extras.js         Urkunde und Hintergrundbild
+js/drache.js         der Patchwork-Drache als SVG
+js/szenen/           ein Modul pro Bildschirm
+tools/               verschluesseln.mjs, icons.mjs, vendor.mjs, version.mjs, Wortliste
+tests/               Playwright-Tests
+```
 
-## Schwellenwerte anpassen
-
-In `config.js` unter `foto`:
-
-- **`schwelle`** (Start 0.35): Ein Foto gilt als erkannt, wenn ein Ziel-Label auf Platz 1 liegt **oder** die Ziel-Labels zusammen mindestens diesen Wert erreichen.
-- **`motive[].labels`**: englische Beschreibungen pro Motiv, jeweils mit dem Muster `a photo of {}.`
-- **`ablenker`**: Vergleichslabels. Keins davon sollte einem Zielmotiv zu ähnlich sein.
-- **Die anderen Motive zählen als Gegenkandidaten:** Ein Foto gilt nur, wenn das gesuchte Motiv klar vor jedem anderen Motiv liegt. Sonst würde ein beleuchteter Weihnachtsbaum auch als Schwibbogen durchgehen. Mit 16 freien Fotos von Wikimedia Commons (6 Bäume, 6 Kirchen, 4 Schwibbögen) ergab das 0 Fehlentscheidungen bei 48 Prüfungen. Die alte Logik ohne Gegenkandidaten hatte alle 6 Bäume als Schwibbogen akzeptiert.
-
-Mit `?debug` (oder über das versteckte Menü) zeigt die App nach jedem Foto die Top 5, die Summe der Ziel-Labels und das stärkste andere Motiv. So lassen sich die Werte mit echten Fotos einstellen.
-
-Das Modell (`Xenova/clip-vit-base-patch32`, quantisiert, ca. 150 MB) lädt beim ersten Mal aus dem Netz und bleibt dann im Browser-Cache. Stürzt die App beim Laden oder Erkennen ab (Speichermangel auf älteren iPhones), merkt sie sich das. Beim nächsten Start bietet sie dann „Ehrenwort!“ an, statt es erneut zu versuchen.
+**GitHub Pages:** Settings → Pages → Source „Deploy from a branch“ → Branch `main`, Ordner `/`. Jeder Push auf `main` ist nach etwa einer Minute live.
 
 ## Datenschutz
 
-- Das Versteck ist nur mit den Codewörtern **und** dem Kartenwort lesbar. Das Kartenwort existiert nur auf der Karte und steht nirgends im Repo.
-- Der Name der beschenkten Person steht nur verschlüsselt in `final.js` (Inhalt `WILLKOMMEN`, Schlüssel ist allein das Kartenwort).
-- Nach dem Siegel speichert die App das Kartenwort nur lokal auf dem Gerät (`localStorage`), damit sich das Finale nach einem Neustart wieder öffnen lässt. Es wird nie gesendet.
-- Fotos verlassen das Gerät nicht. Sie werden lokal verkleinert und ausgewertet.
-- Die Karte lädt Kacheln von OpenStreetMap, und zwar erst nach der Entschlüsselung im Finale.
-- `robots.txt` und `noindex` halten Suchmaschinen fern.
+- **Versteck:** Es ist nur mit den Codewörtern **und** dem Kartenwort lesbar. Das Kartenwort existiert nur auf der Karte und steht nirgends im Repo.
+- **Name:** Der Name der beschenkten Person steht nur verschlüsselt in `final.js` (Inhalt `WILLKOMMEN`, Schlüssel ist allein das Kartenwort).
+- **Was auf dem Gerät bleibt:** Nach dem Siegel speichert die App Kartenwort, Name und Spielstand nur lokal (`localStorage`). So lässt sich das Finale nach einem Neustart wieder öffnen, und „Reise erneut antreten“ kommt ohne Siegel aus. Nichts davon wird gesendet.
+- **Fotos:** Sie verlassen das Gerät nicht, sondern werden lokal verkleinert und ausgewertet.
+- **Karte:** Sie lädt Kacheln von OpenStreetMap, und zwar erst nach der Entschlüsselung im Finale.
+- **Suchmaschinen:** `robots.txt` und `noindex` halten sie fern.
 
 ## Lizenzen
 
