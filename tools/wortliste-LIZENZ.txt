@@ -1,0 +1,10 @@
+Wortliste „wortliste.txt“
+
+Quelle: de-7776-v1 von dys2p, https://github.com/dys2p/wordlists-de
+Lizenz: CC0 1.0 Universal (die Quelle steht wahlweise unter Unlicense, CC0
+oder BSD-3-Clause; hier wird CC0 gewählt).
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Bearbeitung: gefiltert auf Wörter mit 5–10 Buchstaben (die Quelle enthält
+keine kürzeren), ohne Weihnachtswörter und ohne Unschönes. Verbleibend:
+6613 Wörter, drei zufällige Wörter ergeben also rund 38,1 Bit.

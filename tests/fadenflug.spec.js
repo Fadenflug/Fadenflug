@@ -1,0 +1,370 @@
+// Fadenflug – End-to-End-Tests. Läuft mit dem Platzhalter-final.js
+// (Kartenwort „TESTWORT PLATZHALTER“, Name „Testperson“).
+import { expect, test } from '@playwright/test';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
+
+const KARTENWORT = 'TESTWORT PLATZHALTER';
+// 4×4-PNG; im Mock entscheidet nur der Dateiname
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAEklEQVR4nGPUjw34z4AEyBAAACUXB3EAF07BAAAAAElFTkSuQmCC', 'base64');
+const foto = (name) => ({ name, mimeType: 'image/png', buffer: PNG });
+
+/** Sammelt Konsolenfehler (Netzfehler werden ignoriert). */
+function fehlerWaechter(page) {
+  const fehler = [];
+  page.on('pageerror', (e) => fehler.push('pageerror: ' + e.message));
+  page.on('console', (m) => {
+    if (m.type() !== 'error') return;
+    const t = m.text();
+    if (/Failed to load resource|net::|ERR_|tile\.openstreetmap|NetworkError|Load failed/i.test(t)) return;
+    fehler.push(t);
+  });
+  return fehler;
+}
+
+async function bild(page, testInfo, name) {
+  const ordner = `screenshots/${testInfo.project.name}-${page.viewportSize().width}`;
+  mkdirSync(ordner, { recursive: true });
+  await page.waitForTimeout(350);
+  await page.screenshot({ path: `${ordner}/${name}.png`, fullPage: true, scale: 'css' });
+}
+
+/** Setzt localStorage, bevor die App startet. */
+async function vorbereiten(page, werte) {
+  await page.goto('robots.txt');
+  await page.evaluate((w) => {
+    localStorage.clear();
+    for (const [k, v] of Object.entries(w)) localStorage.setItem('fadenflug.' + k, JSON.stringify(v));
+  }, werte);
+}
+
+const GRUNDSTAND = {
+  ohneInstallation: true,
+  kartenwort: KARTENWORT,
+  willkommen: { name: 'Testperson', gruss: '' },
+};
+const stand = (stufe, extra = {}) => ({
+  ...GRUNDSTAND,
+  spiel: { stufe, geloest: {}, tipps: {}, garn: { reihenfolge: null }, foto: { gefunden: {}, fehl: {} }, flug: { verloren: 0 }, ...extra },
+});
+
+async function loeseGarn(page) {
+  for (let ziel = 0; ziel < 6; ziel++) {
+    const farben = await page.locator('.rolle').evaluateAll((els) => els.map((e) => Number(e.dataset.farbe)));
+    const j = farben.indexOf(ziel);
+    if (j !== ziel) {
+      await page.locator('.rolle').nth(ziel).click();
+      await page.locator('.rolle').nth(j).click();
+    }
+  }
+}
+
+async function ribbleAuf(page) {
+  const anfasser = page.locator('.ribbel-anfasser');
+  for (let i = 0; i < 80 && (await anfasser.count()); i++) {
+    await anfasser.click({ force: true, timeout: 1000 }).catch(() => {});
+    await page.waitForTimeout(40);
+  }
+}
+
+test('kompletter Durchlauf mit Screenshots', async ({ page }, testInfo) => {
+  const fehler = fehlerWaechter(page);
+  await page.goto('./?mock=1');
+
+  // Installations-Bildschirm
+  await expect(page.getByRole('heading', { name: 'Bevor die Reise beginnt' })).toBeVisible();
+  await bild(page, testInfo, '01-installation');
+  await page.getByRole('button', { name: 'Ohne Installation weiterspielen' }).click();
+
+  // Siegel: erst falsch, dann richtig
+  await expect(page.getByRole('heading', { name: 'Ein versiegelter Brief' })).toBeVisible();
+  await expect(page.locator('#kartenwort')).toHaveAttribute('autocapitalize', 'off');
+  await bild(page, testInfo, '02-siegel');
+  await page.locator('#kartenwort').fill('Mantel Ziegel Wolke');
+  await page.getByRole('button', { name: 'Siegel brechen' }).click();
+  await expect(page.locator('#siegel-meldung')).toContainText('Das Siegel hält');
+  await bild(page, testInfo, '03-siegel-falsch');
+  await page.locator('#kartenwort').fill('testwort platzhalter');
+  await page.getByRole('button', { name: 'Siegel brechen' }).click();
+
+  // Begrüßung
+  await expect(page.getByRole('heading', { name: /Testperson/ })).toBeVisible();
+  await bild(page, testInfo, '04-begruessung');
+  expect(await page.evaluate(() => localStorage.getItem('fadenflug.kartenwort'))).toContain('testwort');
+  await page.getByRole('button', { name: 'Ich folge dem Faden' }).click();
+
+  // Aufgabe 1: Garnrollen
+  await expect(page.getByRole('heading', { name: 'Die Farbenlehre' })).toBeVisible();
+  await page.getByRole('button', { name: 'Tipp anzeigen' }).click();
+  await page.getByRole('button', { name: 'Noch ein Tipp' }).click();
+  await expect(page.locator('.tipp')).toHaveCount(2);
+  await bild(page, testInfo, '05-garn');
+  await loeseGarn(page);
+  await expect(page.locator('.etikett')).toHaveAttribute('aria-label', 'MASCHE');
+  await bild(page, testInfo, '06-garn-geloest');
+  await page.getByRole('button', { name: 'Weiter' }).click();
+
+  // Aufgabe 2: Fotojagd (Mock)
+  await expect(page.getByRole('heading', { name: 'Die Fotojagd' })).toBeVisible();
+  await expect(page.locator('#modell-status')).toContainText('Das Drachenauge ist wach.');
+  const patch = (id) => page.locator(`.patch[data-motiv="${id}"]`);
+  await patch('baum').locator('input[type=file]').setInputFiles(foto('nix.png'));
+  await expect(patch('baum').locator('.meldung')).toContainText('keinen Weihnachtsbaum');
+  await bild(page, testInfo, '07-foto-nicht-erkannt');
+  await patch('baum').locator('input[type=file]').setInputFiles(foto('baum.png'));
+  await expect(patch('baum')).toHaveClass(/gefunden/);
+  await patch('kirche').locator('input[type=file]').setInputFiles(foto('kirche.jpg'));
+  await expect(patch('kirche')).toHaveClass(/gefunden/);
+  await bild(page, testInfo, '08-foto-zwei');
+  await patch('bogen').locator('input[type=file]').setInputFiles(foto('bogen.png'));
+  await expect(page.locator('.etikett')).toHaveAttribute('aria-label', 'LICHTERGLANZ');
+  await bild(page, testInfo, '09-foto-geloest');
+  await page.getByRole('button', { name: 'Weiter' }).click();
+
+  // Aufgabe 3: Flugspiel (Mock: Ziel nach 1 Knopf)
+  await expect(page.getByRole('heading', { name: 'Der Fadenflug' })).toBeVisible();
+  await bild(page, testInfo, '10-flug-start');
+  await page.getByRole('button', { name: 'Abheben!' }).click();
+  await expect(page.locator('.spielfeld')).toBeVisible();
+  await expect(page.locator('.countdown')).toBeVisible();
+  await page.waitForTimeout(2400);
+  await page.screenshot({ path: `screenshots/${testInfo.project.name}-390/11-flug-spiel.png` });
+  await expect(page.locator('.etikett')).toHaveAttribute('aria-label', 'DRACHENFLUG', { timeout: 30_000 });
+  await expect(page.locator('.spielfeld')).toHaveCount(0);
+  await bild(page, testInfo, '12-flug-geloest');
+  await page.getByRole('button', { name: 'Weiter' }).click();
+
+  // Finale
+  await expect(page.getByRole('heading', { name: 'Der Moment ist gekommen …' })).toBeVisible();
+  await bild(page, testInfo, '13-finale-intro');
+  await page.getByRole('button', { name: 'Den Hort betreten' }).click();
+  await expect(page.locator('.strick')).toBeVisible();
+  await bild(page, testInfo, '14-finale-strick');
+  await ribbleAuf(page);
+  await expect(page.locator('.adresse')).toHaveText('Platzhalterweg 1, 00000 Musterstadt');
+  await expect(page.locator('.stelle')).toHaveText('Hinter dem Platzhalter');
+  await expect(page.locator('.leaflet-container')).toBeVisible();
+  await expect(page.locator('.leaflet-control-attribution')).toContainText('OpenStreetMap-Mitwirkende');
+  await expect(page.getByRole('link', { name: 'In Karten öffnen' })).toHaveAttribute('href', /maps\.apple\.com\/\?ll=51\.1657,10\.4515&q=Platzhalterweg/);
+  await expect(page.locator('#extra-urkunde img')).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('#extra-wallpaper img')).toBeVisible({ timeout: 20_000 });
+  await page.waitForTimeout(1500);
+  await bild(page, testInfo, '15-finale-schatzkarte');
+
+  // Urkunde als Ansicht zum Gedrückthalten (headless: kein Teilen-Dialog)
+  await page.evaluate(() => {
+    navigator.canShare = () => false;
+  });
+  await page.locator('#extra-urkunde').click();
+  await expect(page.locator('.bildansicht img')).toBeVisible();
+  await bild(page, testInfo, '16-urkunde');
+  const groesse = await page.locator('.bildansicht img').evaluate((i) => [i.naturalWidth, i.naturalHeight]);
+  expect(groesse).toEqual([1240, 1754]);
+  await page.getByRole('button', { name: 'Schließen' }).click();
+  await page.locator('#extra-wallpaper').click();
+  const wp = await page.locator('.bildansicht img').evaluate(async (i) => {
+    await i.decode();
+    return [i.naturalWidth, i.naturalHeight];
+  });
+  expect(wp).toEqual([1290, 2796]);
+  await page.getByRole('button', { name: 'Schließen' }).click();
+
+  // Kopf: Stickrahmen voll
+  await expect(page.locator('#stickrahmen')).toHaveAttribute('aria-label', /3 von 3/);
+  expect(fehler).toEqual([]);
+});
+
+test('Finale: Kartenwort fehlt → Rückfrage', async ({ page }, testInfo) => {
+  const fehler = fehlerWaechter(page);
+  const s = stand('finale', { geloest: { garn: true, foto: true, flug: true } });
+  delete s.kartenwort;
+  await vorbereiten(page, s);
+  await page.goto('./?mock=1');
+  await page.getByRole('button', { name: 'Den Hort betreten' }).click();
+  await expect(page.getByRole('heading', { name: 'Hast du deine Karte noch zur Hand?' })).toBeVisible();
+  await bild(page, testInfo, '20-finale-rueckfrage');
+  await page.locator('#kartenwort-finale').fill('falsch falsch');
+  await page.locator('#karte-form button').click();
+  await expect(page.locator('#hort-meldung')).toContainText('Das Tor bleibt verschlossen');
+  await page.locator('#kartenwort-finale').fill('Testwort-Platzhalter');
+  await page.locator('#karte-form button').click();
+  await expect(page.locator('.strick')).toBeVisible();
+  await ribbleAuf(page);
+  await expect(page.locator('.adresse')).toContainText('Platzhalterweg');
+  expect(await page.evaluate(() => localStorage.getItem('fadenflug.kartenwort'))).toBe('"Testwort-Platzhalter"');
+  // Nach Neustart ist der Hort direkt offen
+  await page.reload();
+  await expect(page.locator('.adresse')).toContainText('Platzhalterweg');
+  expect(fehler).toEqual([]);
+});
+
+test('Absturzschutz: Marke beim Start → Ehrenwort-Weg', async ({ page }, testInfo) => {
+  const fehler = fehlerWaechter(page);
+  await vorbereiten(page, { ...stand('foto', { geloest: { garn: true } }), absturz: 'laden' });
+  await page.goto('./?mock=1');
+  await expect(page.locator('#modell-status')).toContainText('eingeschlafen');
+  await expect(page.getByRole('button', { name: 'Nochmal versuchen' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ehrenwort!' })).toHaveCount(3);
+  await bild(page, testInfo, '21-absturzschutz');
+  // Marke bleibt, bis jemand „Nochmal versuchen“ drückt
+  expect(await page.evaluate(() => localStorage.getItem('fadenflug.absturz'))).toBe('"laden"');
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Ehrenwort!' }).first().click();
+  await expect(page.locator('.etikett')).toHaveAttribute('aria-label', 'LICHTERGLANZ');
+  expect(fehler).toEqual([]);
+});
+
+test('Absturzschutz: „Nochmal versuchen“ lädt das Modell', async ({ page }) => {
+  await vorbereiten(page, { ...stand('foto', { geloest: { garn: true } }), absturz: 'erkennen' });
+  await page.goto('./?mock=1');
+  await page.getByRole('button', { name: 'Nochmal versuchen' }).click();
+  await expect(page.locator('#modell-status')).toContainText('Das Drachenauge ist wach.');
+  await expect(page.locator('.patch input[type=file]')).toHaveCount(3);
+  expect(await page.evaluate(() => localStorage.getItem('fadenflug.absturz'))).toBeNull();
+});
+
+test('Modell nicht verfügbar → Ehrenwort', async ({ page }, testInfo) => {
+  await vorbereiten(page, stand('foto', { geloest: { garn: true } }));
+  await page.goto('./?mock=kaputt');
+  await expect(page.locator('#modell-status')).toContainText('nicht aufwachen');
+  await expect(page.getByRole('button', { name: 'Ehrenwort!' })).toHaveCount(3);
+  await bild(page, testInfo, '22-modell-fehlt');
+});
+
+test('Zwei Fehlversuche → frecher Notknopf, Debug zeigt Top-5', async ({ page }, testInfo) => {
+  await vorbereiten(page, { ...stand('foto', { geloest: { garn: true } }), debug: true });
+  await page.goto('./?mock=1');
+  const kirche = page.locator('.patch[data-motiv="kirche"]');
+  await kirche.locator('input[type=file]').setInputFiles(foto('nix.png'));
+  await expect(kirche.locator('.meldung')).toContainText('Kirche');
+  await expect(kirche.locator('.debug-ausgabe')).toBeVisible();
+  const zeilen = await kirche.locator('.debug-ausgabe').innerText();
+  expect(zeilen.split('\n').filter((z) => z.includes('%  ')).length).toBe(5);
+  await expect(kirche.getByRole('button', { name: /Natürlich ist das eine Kirche/ })).toHaveCount(0);
+  await kirche.locator('input[type=file]').setInputFiles(foto('nix2.png'));
+  await expect(kirche.getByRole('button', { name: /Natürlich ist das eine Kirche/ })).toBeVisible();
+  await expect(page.locator('.debug-marke')).toBeVisible();
+  await bild(page, testInfo, '23-notknopf-debug');
+  await kirche.getByRole('button', { name: /Natürlich ist das eine Kirche/ }).click();
+  await expect(kirche).toHaveClass(/gefunden/);
+});
+
+test('Garnrollen: genau andersherum → Hinweis; Start nie sortiert', async ({ page }) => {
+  await vorbereiten(page, stand('garn', { garn: { reihenfolge: [5, 4, 3, 2, 0, 1] } }));
+  await page.goto('./?mock=1');
+  await page.locator('.rolle').nth(4).click();
+  await page.locator('.rolle').nth(5).click();
+  await expect(page.locator('#rollen-hinweis')).toHaveText('Fast! Genau andersherum 😉');
+  // frische Mischung: nie sortiert, nie umgekehrt
+  for (let i = 0; i < 5; i++) {
+    await vorbereiten(page, stand('garn'));
+    await page.goto('./?mock=1');
+    const r = await page.locator('.rolle').evaluateAll((els) => els.map((e) => e.dataset.farbe).join(''));
+    expect(r).not.toBe('012345');
+    expect(r).not.toBe('543210');
+  }
+  // alle sechs Rollen in einer Reihe
+  const ys = await page.locator('.rolle').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+  expect(new Set(ys).size).toBe(1);
+});
+
+test('Verstecktes Menü: 7× schnell tippen, Debug, Zurücksetzen', async ({ page }, testInfo) => {
+  await vorbereiten(page, stand('garn'));
+  await page.goto('./?mock=1');
+  const rahmen = page.locator('#stickrahmen');
+  // langsam tippen öffnet nichts
+  for (let i = 0; i < 7; i++) {
+    await rahmen.click();
+    await page.waitForTimeout(550);
+  }
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  // schnell tippen
+  for (let i = 0; i < 7; i++) await rahmen.click({ delay: 10 });
+  await expect(page.getByRole('dialog', { name: 'Werkstatt des Drachen' })).toBeVisible();
+  await bild(page, testInfo, '24-menue');
+  await page.getByRole('button', { name: 'Debug einschalten' }).click();
+  await page.waitForLoadState();
+  await expect(page.locator('body')).toHaveClass(/debug/);
+  for (let i = 0; i < 7; i++) await rahmen.click({ delay: 10 });
+  await page.getByRole('button', { name: 'Alles zurücksetzen' }).click();
+  await expect(page.getByRole('button', { name: 'Wirklich alles löschen?' })).toBeVisible();
+  await page.getByRole('button', { name: 'Wirklich alles löschen?' }).click();
+  await expect(page.getByRole('heading', { name: 'Bevor die Reise beginnt' })).toBeVisible();
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('fadenflug.')))).toEqual([]);
+});
+
+test('?reset löscht alles, ?debug schaltet Debug ein', async ({ page }) => {
+  await vorbereiten(page, stand('flug', { geloest: { garn: true, foto: true } }));
+  await page.goto('./?debug&mock=1');
+  await expect(page.locator('body')).toHaveClass(/debug/);
+  await expect(page).toHaveURL(/\?mock=1$/);
+  await page.goto('./?reset');
+  await expect(page.getByRole('heading', { name: 'Bevor die Reise beginnt' })).toBeVisible();
+  await expect(page).not.toHaveURL(/reset/);
+  expect(await page.evaluate(() => localStorage.getItem('fadenflug.spiel'))).toBeNull();
+});
+
+test('Flugspiel: Leben verlieren, Spiel wird leichter', async ({ page }) => {
+  await vorbereiten(page, stand('flug', { geloest: { garn: true, foto: true } }));
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Abheben!' }).click();
+  await expect(page.locator('.spielfeld')).toBeVisible();
+  await page.waitForTimeout(2300);
+  expect(await page.evaluate(() => window.__fadenflugSpiel.modus)).toBe('spiel');
+  // Pause beim Verlassen
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  expect(await page.evaluate(() => window.__fadenflugSpiel.modus)).toBe('pause');
+  await expect(page.locator('.spiel-mitte')).toContainText('Pause');
+});
+
+test('360 px: kein horizontales Überlaufen', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  const faelle = [
+    ['install', {}],
+    ['siegel', { ohneInstallation: true }],
+    ['begruessung', stand('begruessung')],
+    ['garn', stand('garn')],
+    ['foto', stand('foto', { geloest: { garn: true }, foto: { gefunden: { baum: true }, fehl: { kirche: 2 } } })],
+    ['flug', stand('flug', { geloest: { garn: true, foto: true } })],
+    ['finale', stand('finale', { geloest: { garn: true, foto: true, flug: true }, finale: { aufgeribbelt: true } })],
+  ];
+  for (const [name, werte] of faelle) {
+    await vorbereiten(page, werte);
+    await page.goto('./?mock=1');
+    await page.waitForTimeout(700);
+    if (name === 'finale') await expect(page.locator('#extra-urkunde img')).toBeVisible({ timeout: 20_000 });
+    const breite = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(breite, name).toBeLessThanOrEqual(360);
+    await bild(page, testInfo, `30-${name}`);
+  }
+});
+
+test('PWA: Manifest, Icons, Service-Worker-Version', async ({ page, request }) => {
+  await page.goto('./');
+  const manifest = await (await request.get('manifest.webmanifest')).json();
+  expect(manifest.display).toBe('standalone');
+  expect(manifest.start_url).toBe('./');
+  for (const icon of manifest.icons) expect((await request.get(icon.src)).ok()).toBe(true);
+  expect((await request.get('img/apple-touch-icon.png')).ok()).toBe(true);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);
+  expect((await request.get('robots.txt')).ok()).toBe(true);
+  execFileSync(process.execPath, ['tools/version.mjs', '--pruefen']);
+});
+
+test.describe('Service Worker', () => {
+  test.use({ serviceWorkers: 'allow' });
+  test('registriert sich und cacht die App-Shell', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'SW-Test nur in Chromium');
+    await page.goto('./');
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    const anzahl = await page.evaluate(async () => {
+      const namen = await caches.keys();
+      const c = await caches.open(namen.find((n) => n.startsWith('fadenflug-')));
+      return (await c.keys()).length;
+    });
+    expect(anzahl).toBeGreaterThan(30);
+  });
+});

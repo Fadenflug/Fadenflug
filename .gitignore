@@ -1,0 +1,9 @@
+SPEC.md
+SPEC (*).md
+.claude/
+node_modules/
+test-results/
+screenshots/
+playwright-report/
+blob-report/
+.env*

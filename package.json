@@ -1,0 +1,23 @@
+{
+  "name": "fadenflug",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ein kleines Rätsel – folge dem roten Faden.",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "icons": "node tools/icons.mjs",
+    "vendor": "node tools/vendor.mjs",
+    "verschluesseln": "node tools/verschluesseln.mjs",
+    "serve": "python3 -m http.server 8080",
+    "test": "playwright test",
+    "version": "node tools/version.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/dm-sans": "^5.3.1",
+    "@fontsource/fraunces": "^5.3.2",
+    "@playwright/test": "^1.66.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "leaflet": "^1.9.4"
+  }
+}
