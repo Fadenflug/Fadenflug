@@ -4,20 +4,22 @@ import { CONFIG } from '../config.js';
 import { esc, ebene, h, $ } from './ui.js';
 import { allesLoeschen, istDebug, schreib, spiel } from './zustand.js';
 
-// Edelstein (Schatz des Drachen) im Kreuzstich: r = rot, g = gold, . = leer
+// Schneeflocke im Kreuzstich (Norweger-Stil): r = rot, g = gold, . = leer
 const MOTIV = [
-  '..ggggg..',
-  '.grgggrg.',
-  'grrrrrrrg',
-  '.rrgrrrr.',
-  '..rrrrr..',
-  '...rgr...',
-  '....r....',
+  'r...g...r',
+  '.r..r..r.',
+  '..r.r.r..',
+  '...rrr...',
+  'grrrgrrrg',
+  '...rrr...',
+  '..r.r.r..',
+  '.r..r..r.',
+  'r...g...r',
 ];
 const STICHE = [];
 MOTIV.forEach((zeile, y) => [...zeile].forEach((z, x) => z !== '.' && STICHE.push({ x, y, f: z })));
 
-const ZELLE = 3.6;
+const ZELLE = 3.5;
 const OX = 32 - (9 * ZELLE) / 2;
 const OY = 34 - (MOTIV.length * ZELLE) / 2;
 
