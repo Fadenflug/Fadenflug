@@ -6,7 +6,7 @@ Eine kleine Rätsel-Web-App (PWA) als Geschenk. Der Patchwork-Drache Fadenflug h
 
 - Rein statisch: Vanilla JS mit ES-Modulen, HTML und CSS, ohne Build-Schritt. Node.js braucht es nur für Hilfsskripte und Tests.
 - Alle Texte, Codewörter, Foto-Motive, Schwellenwerte, Spielparameter und Farben stehen in [`config.js`](config.js).
-- Das Versteck liegt verschlüsselt in [`final.js`](final.js): PBKDF2 mit 600 000 Iterationen, dann AES-GCM.
+- Das Versteck liegt verschlüsselt in [`final.js`](final.js): PBKDF2 mit 600 000 Iterationen, dann AES-GCM. Neben dem echten Eintrag gibt es immer einen Testeintrag, der sich mit `TESTWORT PLATZHALTER` öffnen lässt.
 
 ## Ablauf
 
@@ -38,15 +38,27 @@ Jede Prüfung hat zwei gestaffelte Tipps. Im Stickrahmen oben links wächst mit 
 - [ ] Alle Aufgaben und Codewörter stehen fest. Jede spätere Änderung an den Codewörtern macht `final.js` ungültig.
 - [ ] Die App einmal komplett auf dem iPhone durchgespielt (siehe [Auf dem iPhone testen](#auf-dem-iphone-testen)).
 - [ ] Die Bilderkennung mit echten Fotos geprüft, bei Bedarf Schwellenwerte angepasst (siehe [Anpassen](#anpassen)).
-- [ ] Das echte `final.js` erzeugt, committet und gepusht (siehe nächster Abschnitt).
+- [ ] Den echten Eintrag in `final.js` erzeugt, lokal getestet, committet und gepusht (siehe nächster Abschnitt).
 - [ ] Das Kartenwort gut leserlich auf die Einladungskarte geschrieben und den QR-Code aufgeklebt bzw. gedruckt.
 - [ ] Mit Karte und frischem Spielstand einmal getestet, ob das Siegel aufgeht.
+- [ ] Optional: den Testeintrag entfernen (`node tools/verschluesseln.mjs --test-entfernen`), falls `TESTWORT PLATZHALTER` auf der Live-Seite nichts mehr öffnen soll. Die automatischen Tests brauchen ihn allerdings.
 
 ## Versteck eintragen
 
-Das Skript fragt alles im Terminal ab. So landen die echten Daten weder in der Shell-History noch in sichtbaren Befehlen.
+`final.js` enthält zwei unabhängig verschlüsselte Einträge, jeder mit eigenem Salt:
+
+| Eintrag | Öffnet sich mit | Inhalt |
+| --- | --- | --- |
+| `echt` | den echten Kartenwörtern | Name, Gruß, Adresse, Stelle, Koordinaten |
+| `test` | `TESTWORT PLATZHALTER` | Testperson, Platzhalterweg 1, 00000 Musterstadt |
+
+Die App probiert beim Siegel und im Finale die Einträge der Reihe nach, und es öffnet sich der, zu dem die Wörter passen. Der echte Eintrag steht vorn und öffnet sich deshalb sofort. Falsche Wörter und das Testwort brauchen etwa doppelt so lange zur Prüfung, rund eine Sekunde. Der Testeintrag verrät nichts über den echten. So lassen sich die Live-Seite und die automatischen Tests jederzeit mit `TESTWORT PLATZHALTER` durchspielen.
+
+**Den echten Eintrag erzeugst du interaktiv**, am besten in einem eigenen Terminal. So landen die echten Daten weder in der Shell-History noch in sichtbaren Befehlen.
 
 ```bash
+cd ~/code/Fadenflug
+mamba activate fadenflug
 npm install                      # einmalig
 node tools/verschluesseln.mjs
 ```
@@ -54,26 +66,35 @@ node tools/verschluesseln.mjs
 1. **Daten eingeben:** Vorname, optionaler persönlicher Gruß, Adresse, genaue Stelle im Haus und optionaler Zusatztext für das Finale.
 2. **Koordinaten:**
    - Auf Wunsch ermittelt das Skript sie einmalig über OpenStreetMap (Nominatim) und zeigt den gefundenen Ort samt Kontroll-Link an. **Prüf den Ort**, bevor du bestätigst.
-   - Alternativ gibst du `lat` und `lon` von Hand ein.
-3. **Kartenwort wählen:** Am besten lässt du dir **drei zufällige Wörter** vorschlagen.
+   - Alternativ gibst du `lat` und `lon` von Hand ein, zum Beispiel aus einer Karten-App.
+3. **Kartenwort wählen:** Am besten lässt du dir **drei zufällige Wörter** vorschlagen. „Einen anderen Vorschlag?“ würfelt neu.
    - Das Kartenwort trägt die ganze Sicherheit, denn die Codewörter stehen öffentlich in `config.js`.
    - Weihnachtliche Wörter oder nur zwei Wörter lassen sich in Stunden bis Sekunden erraten. Drei zufällige Wörter aus der Liste (6 613 Wörter, rund 38 Bit) halten auf einer starken Grafikkarte Jahre.
+   - Notier die Wörter **auf Papier oder gleich auf der Karte**, nicht in einer Datei.
 4. **Kartenwort eingeben:** zweimal, die Eingabe bleibt unsichtbar.
    - Groß- und Kleinschreibung, Leerzeichen, Bindestriche und Umlaute spielen keine Rolle: „Mantel Ziegel Wolke“, „mantelziegelwolke“ und „MANTEL-ZIEGEL-WOLKE“ sind gleich.
-   - **Die Reihenfolge der Wörter zählt.** Die App bittet deshalb um die Wörter „in der Reihenfolge von der Karte, mit Leerzeichen dazwischen“.
-5. **Ergebnis:** Das Skript liest die Codewörter aus `config.js`, schreibt `final.js` und prüft beide Inhalte per Probe-Entschlüsselung.
-6. **Kartenwort auf die Karte schreiben**, danach `final.js` committen und pushen.
+   - **Die Reihenfolge der Wörter zählt.**
+   - Das Testwort wird als echtes Kartenwort abgelehnt.
+5. **Ergebnis:** Das Skript ersetzt nur den echten Eintrag. Der Testeintrag bleibt stehen. Fehlt er oder passt er nicht mehr zu den Codewörtern, erzeugt das Skript ihn neu. Danach prüft es alles per Probe-Entschlüsselung.
+6. **Lokal testen**, bevor etwas ins Netz geht:
+   - `python3 -m http.server 8080` starten und unter Windows `http://localhost:8080/?reset&mock=1` öffnen.
+   - Die echten Wörter eingeben. Die Begrüßung muss den richtigen Namen zeigen.
+   - Mit dem Mock geht es schnell bis zum Finale: Adresse, Stelle und Kartenpunkt prüfen.
+   - Zum Schluss `http://localhost:8080/?reset` aufrufen, damit die Wörter nicht im Browser gespeichert bleiben.
+7. **`final.js` committen und pushen.** Live öffnen dann die echten Wörter den echten Eintrag und `TESTWORT PLATZHALTER` weiterhin den Testeintrag.
 
-> ⚠️ Jedes jemals committete `final.js` bleibt dauerhaft in der Git-Historie. Ins Repo kommen deshalb nur das Platzhalter-`final.js` (zum Testen) und das **echte, mit dem Kartenwort erzeugte**. Niemals eine Zwischenversion mit schwachem Kartenwort.
+> ⚠️ Jedes jemals committete `final.js` bleibt dauerhaft in der Git-Historie. Der echte Eintrag darf deshalb nur mit starken Kartenwörtern hinein, niemals als Zwischenversion mit schwachem Wort. Ein erneutes Erzeugen mit denselben starken Wörtern (z. B. nach geänderten Codewörtern) ist unproblematisch.
 
-Das Platzhalter-`final.js` im Repo wurde so erzeugt. Damit öffnet **`TESTWORT PLATZHALTER`** das Siegel, und die Begrüßung lautet „Testperson“.
+**Testeintrag neu erzeugen**, zum Beispiel nach geänderten Codewörtern, wenn noch kein echter Eintrag existiert. Ein echter Eintrag bleibt dabei unangetastet:
 
 ```bash
 node tools/verschluesseln.mjs --name "Testperson" --adresse "Platzhalterweg 1, 00000 Musterstadt" \
   --stelle "Hinter dem Platzhalter" --lat 51.1657 --lon 10.4515 --kartenwort "TESTWORT PLATZHALTER"
 ```
 
-**Codewörter ändern:** Sie stehen in `config.js` unter `codewoerter`, in der Reihenfolge der Aufgaben: Garnrollen, Irrgarten, Fotojagd, Flugspiel. In dieser Reihenfolge gehen sie auch in den Schlüssel ein. Das Garnrollen-Wort braucht genau sechs Buchstaben ohne Umlaute, die anderen sind frei. Nach jeder Änderung musst du **`final.js` neu erzeugen**, sonst lässt sich das Versteck nicht mehr öffnen.
+**Testeintrag entfernen:** `node tools/verschluesseln.mjs --test-entfernen` (geht nur, wenn ein echter Eintrag existiert).
+
+**Codewörter ändern:** Sie stehen in `config.js` unter `codewoerter`, in der Reihenfolge der Aufgaben: Garnrollen, Irrgarten, Fotojagd, Flugspiel. In dieser Reihenfolge gehen sie auch in den Schlüssel ein. Das Garnrollen-Wort braucht genau sechs Buchstaben ohne Umlaute, die anderen sind frei. Nach jeder Änderung musst du **den echten Eintrag neu erzeugen**, mit denselben Kartenwörtern. Sonst lässt sich das Versteck nicht mehr öffnen.
 
 ## Einladungskarte
 
@@ -92,7 +113,7 @@ Danach den Code einmal mit dem Handy testen.
 ## Auf dem iPhone testen
 
 1. **Installieren:** Die Seite in Safari öffnen und über Teilen → „Zum Home-Bildschirm“ installieren.
-2. **Siegel öffnen:** Solange das Platzhalter-`final.js` live ist, öffnet `TESTWORT PLATZHALTER` das Siegel.
+2. **Siegel öffnen:** `TESTWORT PLATZHALTER` öffnet immer den Testeintrag (Testperson), die echten Kartenwörter öffnen den echten Eintrag.
 3. **Verstecktes Menü:** In der installierten App gibt es keine Adresszeile. Dort öffnet **siebenmaliges schnelles Tippen auf den Stickrahmen** oben links die „Werkstatt des Drachen“ mit „Debug an/aus“ und „Alles zurücksetzen“.
 4. **Updates:** Nach einem Update lädt die installierte App die neue Fassung beim nächsten Öffnen. Zeigt sie noch die alte, schließ die App einmal ganz und öffne sie neu. Wenn sich Aufgaben oder deren Reihenfolge geändert haben, setz den Spielstand über das versteckte Menü zurück.
 5. **Getrennte Speicher:** Safari und die installierte App speichern unabhängig voneinander. `?reset` in Safari setzt die App also nicht zurück, das geht nur über das versteckte Menü.
@@ -166,6 +187,8 @@ npm test
 ```
 
 - **Abgedeckt** sind der ganze Durchlauf mit Screenshots von jedem Bildschirm, die Rückfrage nach dem Kartenwort im Finale, „Reise erneut antreten“, der Absturzschutz, das versteckte Menü, die Labyrinth-Regeln, die Fotojagd und das Layout bei 360 px.
+- **Einträge:** Ein eigener Test prüft, dass das Skript echten und Testeintrag getrennt verwaltet und dass die App mit beiden Einträgen richtig öffnet. Dafür spielt „Probeperson“ den echten Eintrag, echte Daten kommen nicht vor.
+- Die Tests funktionieren unabhängig davon, ob ein echter Eintrag existiert, solange der Testeintrag vorhanden ist.
 - **Screenshots** landen in `screenshots/`. Dieser Ordner wird nie committet.
 
 **Nach Änderungen an App-Dateien** führst du `npm run version` aus. Das aktualisiert die Cache-Version im Service Worker, damit installierte Apps die neue Fassung laden. Die Tests prüfen das.
@@ -180,7 +203,7 @@ npm test
 ```
 index.html, manifest.webmanifest, sw.js, robots.txt
 config.js            Texte, Codewörter, Parameter
-final.js             verschlüsseltes Versteck (erzeugt)
+final.js             verschlüsseltes Versteck: Einträge „echt“ und „test“ (erzeugt)
 lib/schatz.js        PBKDF2 + AES-GCM (Browser und Node)
 js/main.js           Ablaufsteuerung
 js/kopf.js           Stickrahmen, roter Faden, verstecktes Menü
@@ -197,7 +220,7 @@ tests/               Playwright-Tests
 ## Datenschutz
 
 - **Versteck:** Es ist nur mit den Codewörtern **und** dem Kartenwort lesbar. Das Kartenwort existiert nur auf der Karte und steht nirgends im Repo.
-- **Name:** Der Name der beschenkten Person steht nur verschlüsselt in `final.js` (Inhalt `WILLKOMMEN`, Schlüssel ist allein das Kartenwort).
+- **Name:** Der Name der beschenkten Person steht nur verschlüsselt im echten Eintrag von `final.js` (Teil `willkommen`, Schlüssel ist allein das Kartenwort).
 - **Was auf dem Gerät bleibt:** Nach dem Siegel speichert die App Kartenwort, Name und Spielstand nur lokal (`localStorage`). So lässt sich das Finale nach einem Neustart wieder öffnen, und „Reise erneut antreten“ kommt ohne Siegel aus. Nichts davon wird gesendet.
 - **Fotos:** Sie verlassen das Gerät nicht, sondern werden lokal verkleinert und ausgewertet.
 - **Karte:** Sie lädt Kacheln von OpenStreetMap, und zwar erst nach der Entschlüsselung im Finale.

@@ -1,7 +1,7 @@
 // Das Siegel: Kartenwort eingeben → WILLKOMMEN entschlüsseln → Begrüßung.
 import { CONFIG } from '../../config.js';
 import { WILLKOMMEN } from '../../final.js';
-import { entschluessele } from '../../lib/schatz.js';
+import { entschluesseleEines } from '../../lib/schatz.js';
 import { esc, h, ruhig, setzeName, warte, $ } from '../ui.js';
 import { schreib } from '../zustand.js';
 
@@ -67,7 +67,7 @@ export function zeige(szene, app) {
     meldung.innerHTML = `<span class="lade-faden"></span> ${esc(T.pruefen)}`;
     await warte(60); // Ladezustand zeichnen lassen, bevor PBKDF2 rechnet
     try {
-      const inhalt = await entschluessele(WILLKOMMEN, [wort]);
+      const inhalt = await entschluesseleEines(WILLKOMMEN, [wort]);
       schreib('kartenwort', wort);
       schreib('willkommen', { name: inhalt.name, gruss: inhalt.gruss || '' });
       setzeName(inhalt.name);

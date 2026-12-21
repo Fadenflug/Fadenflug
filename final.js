@@ -1,16 +1,26 @@
 // Automatisch erzeugt von tools/verschluesseln.mjs – nicht von Hand ändern.
-// WILLKOMMEN: Schlüssel nur aus dem Kartenwort.
-// FINAL: Schlüssel aus den Codewörtern (config.js) plus Kartenwort.
-export const WILLKOMMEN = {
-  "iterations": 600000,
-  "salt": "C27FeeJcaoQcWM7fwAxkpw==",
-  "iv": "YhLqwa0+w3UsMjwu",
-  "data": "SAW2NT0TbcQsKwsHgBbADH86I8kbWgGZwZojTQ7xr0jVDY2rV2pUTmWM4xcWmlFa"
-};
+// Jeder Eintrag ist für sich verschlüsselt (eigenes Salt, eigener IV):
+//   willkommen: Schlüssel nur aus dem Kartenwort
+//   final:      Schlüssel aus den Codewörtern (config.js) plus Kartenwort
+// „echt“ ist das richtige Versteck, „test“ der Platzhalter (TESTWORT PLATZHALTER).
+// Die App probiert die Einträge der Reihe nach.
+export const EINTRAEGE = [
+  {
+    "art": "test",
+    "willkommen": {
+      "iterations": 600000,
+      "salt": "T+Pu57L4jhiJkA7tiRqb2g==",
+      "iv": "PjnxVnDIg/BAaAXc",
+      "data": "sCIJ4A5ELidWcCe3I0+FBKDAqjXRqVyoY7Eihe7ZMNYoW/jo5MPsxV5lqMoTE+Wy"
+    },
+    "final": {
+      "iterations": 600000,
+      "salt": "xOTU83bOWeVZsoVurIS9Iw==",
+      "iv": "dR2Ij8Qk13uVOR3L",
+      "data": "Fua3AmiyMsiFXwmFR2V08FmZ9vLkQx0NuEjiC10XRyzu75PlKCsrwlhMW6APlKj6U1Gg+84llq7ARS/+63KAd0sWTAA/tysOGxfpF9aciaZEhPM/n6b2+WasLRvxhyDG2nCVeaopFsyq0x62jwcnneKXKTeq6No+2kiMbiKC4WyLAgdxp5CPrSo="
+    }
+  }
+];
 
-export const FINAL = {
-  "iterations": 600000,
-  "salt": "Tr/LXJJOtliS6WP8HjWPSA==",
-  "iv": "aUCj9C4XNYf3yNER",
-  "data": "anlPZH/WrU93rdjuPdbNNm5kyuccNav6ZiOyIq14ziU52beFsG4muQXndGlKUhrbTpPNg+Wxo7fq2/ClPxURpcTqk+Y6spoMSFk7lLfAtwsxq8iR+Y8b8+F3vYqjIpm8Rznda42k4aGdQBbG/HH8P+XZQ6Deonnd0H0taIhlD+r5zxed8vCtv48="
-};
+export const WILLKOMMEN = EINTRAEGE.map((e) => e.willkommen);
+export const FINAL = EINTRAEGE.map((e) => e.final);

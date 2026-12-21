@@ -1,25 +1,41 @@
 #!/usr/bin/env node
-// Erzeugt final.js mit den verschlüsselten Inhalten WILLKOMMEN und FINAL.
+// Erzeugt final.js. Die Datei enthält bis zu zwei unabhängig verschlüsselte Einträge:
+//   „echt“ – das richtige Versteck, nur mit den echten Kartenwörtern lesbar
+//   „test“ – Platzhalter, lesbar mit TESTWORT PLATZHALTER (für Tests und Probeläufe)
+// Die App probiert beim Öffnen alle Einträge der Reihe nach.
 //
-//   node tools/verschluesseln.mjs            → interaktiv (empfohlen)
-//   node tools/verschluesseln.mjs --name … → nur für Tests/Entwicklung
+//   node tools/verschluesseln.mjs                    → interaktiv: ersetzt den echten Eintrag (empfohlen)
+//   node tools/verschluesseln.mjs --name … (Flags)   → nur Tests: ersetzt den Testeintrag
+//   node tools/verschluesseln.mjs --test-entfernen   → Testeintrag entfernen (z. B. vor der Übergabe)
 //
 // Die echten Daten werden interaktiv abgefragt, damit sie weder in der
 // Shell-History noch in sichtbaren Befehlen landen.
 
 import { randomInt } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { Writable } from 'node:stream';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
 import { CONFIG } from '../config.js';
-import { entschluessele, normalisiere, verschluessele, ITERATIONEN } from '../lib/schatz.js';
+import { entschluessele, entschluesseleEines, normalisiere, verschluessele, ITERATIONEN } from '../lib/schatz.js';
 
 const wurzel = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ZIEL_BIT = 38;
+
+// Inhalt des Testeintrags – öffentlich, steht auch in README und Tests
+const TEST = {
+  name: 'Testperson',
+  gruss: '',
+  adresse: 'Platzhalterweg 1, 00000 Musterstadt',
+  stelle: 'Hinter dem Platzhalter',
+  lat: 51.1657,
+  lon: 10.4515,
+  text: '',
+  kartenwort: 'TESTWORT PLATZHALTER',
+};
 const WEIHNACHTSWOERTER = [
   'ZIMTSTERN', 'ZIMT', 'STERN', 'RENTIER', 'LEBKUCHEN', 'TANNENBAUM', 'TANNE', 'WEIHNACHTEN',
   'WEIHNACHT', 'ADVENT', 'KERZE', 'ENGEL', 'GESCHENK', 'SCHNEE', 'SCHNEEMANN', 'GLUEHWEIN',
@@ -37,16 +53,24 @@ const { values: flags } = parseArgs({
     lon: { type: 'string' },
     kartenwort: { type: 'string' },
     text: { type: 'string' },
+    art: { type: 'string' }, // nur mit Flags: test (Standard) oder echt
+    datei: { type: 'string' }, // Zieldatei (Standard: final.js)
+    'test-entfernen': { type: 'boolean' },
     hilfe: { type: 'boolean', short: 'h' },
   },
 });
 
 if (flags.hilfe) {
-  console.log('Interaktiv: node tools/verschluesseln.mjs\nNur für Tests: --name --gruss --adresse --stelle --lat --lon --kartenwort --text');
+  console.log(`Interaktiv (echter Eintrag):  node tools/verschluesseln.mjs
+Nur für Tests (Testeintrag):  --name --gruss --adresse --stelle --lat --lon --kartenwort --text [--art test|echt]
+Testeintrag entfernen:        --test-entfernen
+Andere Zieldatei:             --datei <pfad>`);
   process.exit(0);
 }
 
-const mitFlags = Object.keys(flags).length > 0;
+const DATEN_FLAGS = ['name', 'gruss', 'adresse', 'stelle', 'lat', 'lon', 'kartenwort', 'text', 'art'];
+const mitFlags = DATEN_FLAGS.some((k) => flags[k] !== undefined);
+const zielDatei = resolve(flags.datei || join(wurzel, 'final.js'));
 
 // ---------- Hilfsfunktionen ----------
 
@@ -102,40 +126,108 @@ async function nominatim(adresse) {
   return { lat: zahl(treffer[0].lat, 'lat'), lon: zahl(treffer[0].lon, 'lon'), ort: treffer[0].display_name };
 }
 
-function schreibeFinal(willkommen, final) {
-  const inhalt = `// Automatisch erzeugt von tools/verschluesseln.mjs – nicht von Hand ändern.
-// WILLKOMMEN: Schlüssel nur aus dem Kartenwort.
-// FINAL: Schlüssel aus den Codewörtern (config.js) plus Kartenwort.
-export const WILLKOMMEN = ${JSON.stringify(willkommen, null, 2)};
-
-export const FINAL = ${JSON.stringify(final, null, 2)};
-`;
-  writeFileSync(join(wurzel, 'final.js'), inhalt);
+async function ladeModul() {
+  return import(pathToFileURL(zielDatei).href + '?t=' + Date.now() + Math.random());
 }
 
-async function erzeuge({ name, gruss, adresse, stelle, lat, lon, text, kartenwort }) {
-  console.log(`\nVerschlüssele (PBKDF2, ${ITERATIONEN.toLocaleString('de-DE')} Iterationen) …`);
-  const willkommenKlar = { name, gruss: gruss || '' };
-  const finalKlar = { adresse, stelle, lat, lon, text: text || '' };
-  const willkommen = await verschluessele(willkommenKlar, [kartenwort]);
-  const final = await verschluessele(finalKlar, [...codewoerter(), kartenwort]);
-  schreibeFinal(willkommen, final);
+/** Vorhandene Einträge lesen (auch das alte Format mit nur einem Eintrag = Platzhalter). */
+async function ladeEintraege() {
+  if (!existsSync(zielDatei)) return [];
+  const m = await ladeModul();
+  if (Array.isArray(m.EINTRAEGE)) return m.EINTRAEGE;
+  if (m.WILLKOMMEN && m.FINAL && !Array.isArray(m.WILLKOMMEN)) return [{ art: 'test', willkommen: m.WILLKOMMEN, final: m.FINAL }];
+  return [];
+}
 
-  // Probe-Entschlüsselung mit der frisch geschriebenen Datei
-  const modul = await import(pathToFileURL(join(wurzel, 'final.js')).href + '?t=' + Date.now());
-  const w = await entschluessele(modul.WILLKOMMEN, [kartenwort]);
-  const f = await entschluessele(modul.FINAL, [...codewoerter(), kartenwort]);
-  if (JSON.stringify(w) !== JSON.stringify(willkommenKlar) || JSON.stringify(f) !== JSON.stringify(finalKlar)) {
-    throw new Error('Probe-Entschlüsselung lieferte andere Daten!');
+function schreibeFinal(eintraege) {
+  const sortiert = [...eintraege].sort((a, b) => (a.art === 'echt' ? -1 : b.art === 'echt' ? 1 : 0));
+  const inhalt = `// Automatisch erzeugt von tools/verschluesseln.mjs – nicht von Hand ändern.
+// Jeder Eintrag ist für sich verschlüsselt (eigenes Salt, eigener IV):
+//   willkommen: Schlüssel nur aus dem Kartenwort
+//   final:      Schlüssel aus den Codewörtern (config.js) plus Kartenwort
+// „echt“ ist das richtige Versteck, „test“ der Platzhalter (TESTWORT PLATZHALTER).
+// Die App probiert die Einträge der Reihe nach.
+export const EINTRAEGE = ${JSON.stringify(sortiert, null, 2)};
+
+export const WILLKOMMEN = EINTRAEGE.map((e) => e.willkommen);
+export const FINAL = EINTRAEGE.map((e) => e.final);
+`;
+  writeFileSync(zielDatei, inhalt);
+}
+
+async function verschluesseleEintrag(art, { name, gruss, adresse, stelle, lat, lon, text, kartenwort }) {
+  return {
+    art,
+    willkommen: await verschluessele({ name, gruss: gruss || '' }, [kartenwort]),
+    final: await verschluessele({ adresse, stelle, lat, lon, text: text || '' }, [...codewoerter(), kartenwort]),
+  };
+}
+
+/** Prüft, ob ein Kartenwort über die App-Logik (alle Einträge probieren) die erwarteten Daten liefert. */
+async function probe(modul, daten) {
+  const w = await entschluesseleEines(modul.WILLKOMMEN, [daten.kartenwort]);
+  const f = await entschluesseleEines(modul.FINAL, [...codewoerter(), daten.kartenwort]);
+  return (
+    w.name === daten.name &&
+    (w.gruss || '') === (daten.gruss || '') &&
+    f.adresse === daten.adresse &&
+    f.stelle === daten.stelle &&
+    f.lat === daten.lat &&
+    f.lon === daten.lon &&
+    (f.text || '') === (daten.text || '')
+  );
+}
+
+async function testeintragPasst(eintraege) {
+  const test = eintraege.find((e) => e.art === 'test');
+  if (!test) return false;
+  try {
+    await entschluessele(test.final, [...codewoerter(), TEST.kartenwort]);
+    return true;
+  } catch {
+    return false;
   }
+}
+
+/**
+ * Ersetzt den Eintrag der Art „art“ und lässt den anderen stehen.
+ * Beim echten Eintrag wird ein fehlender oder veralteter Testeintrag
+ * (z. B. nach geänderten Codewörtern) automatisch neu erzeugt.
+ */
+async function speichereEintrag(art, daten) {
+  console.log(`\nVerschlüssele (PBKDF2, ${ITERATIONEN.toLocaleString('de-DE')} Iterationen) …`);
+  let eintraege = (await ladeEintraege()).filter((e) => e.art !== art);
+  eintraege.push(await verschluesseleEintrag(art, daten));
+  if (art === 'echt' && !(await testeintragPasst(eintraege))) {
+    eintraege = eintraege.filter((e) => e.art !== 'test');
+    eintraege.push(await verschluesseleEintrag('test', TEST));
+    console.log('  Testeintrag (TESTWORT PLATZHALTER) neu erzeugt, passend zu den aktuellen Codewörtern.');
+  }
+  schreibeFinal(eintraege);
+
+  // Probe-Entschlüsselung mit der frisch geschriebenen Datei, genau wie in der App
+  const modul = await ladeModul();
+  if (!(await probe(modul, daten))) throw new Error('Probe-Entschlüsselung lieferte andere Daten!');
   let falschGeht = true;
   try {
-    await entschluessele(modul.FINAL, [...codewoerter(), kartenwort + 'X']);
+    await entschluesseleEines(modul.FINAL, [...codewoerter(), daten.kartenwort + 'X']);
   } catch {
     falschGeht = false;
   }
   if (falschGeht) throw new Error('Ein falsches Kartenwort hat entschlüsselt – das darf nicht sein!');
-  console.log('✓ final.js geschrieben, Probe-Entschlüsselung von WILLKOMMEN und FINAL erfolgreich.');
+  const arten = modul.EINTRAEGE.map((e) => e.art).join(' + ');
+  console.log(`✓ ${basename(zielDatei)} geschrieben (Einträge: ${arten}), Probe-Entschlüsselung erfolgreich.`);
+  if (modul.EINTRAEGE.some((e) => e.art === 'test') && !(await testeintragPasst(modul.EINTRAEGE))) {
+    console.log('⚠️  Der Testeintrag passt nicht mehr zu den Codewörtern. Neu erzeugen mit den Test-Flags (siehe README).');
+  }
+}
+
+async function testEntfernen() {
+  const eintraege = await ladeEintraege();
+  if (!eintraege.some((e) => e.art === 'echt')) throw new Error('Kein echter Eintrag vorhanden – der Testeintrag bleibt.');
+  schreibeFinal(eintraege.filter((e) => e.art !== 'test'));
+  console.log('✓ Testeintrag entfernt. TESTWORT PLATZHALTER öffnet jetzt nichts mehr.');
+  console.log('  Hinweis: Die automatischen Tests brauchen den Testeintrag. Wieder hinzufügen mit den Test-Flags.');
 }
 
 // ---------- Ablauf mit Flags (nur Tests/Entwicklung) ----------
@@ -144,9 +236,12 @@ async function mitFlagsAusfuehren() {
   for (const pflicht of ['name', 'adresse', 'stelle', 'lat', 'lon', 'kartenwort']) {
     if (!flags[pflicht]) throw new Error(`--${pflicht} fehlt`);
   }
+  const art = flags.art || 'test';
+  if (!['test', 'echt'].includes(art)) throw new Error('--art muss test oder echt sein');
+  if (art === 'echt') console.log('Hinweis: --art echt mit Flags nur für Tests mit Platzhalterdaten verwenden.');
   const gruende = pruefeKartenwort(flags.kartenwort);
-  if (gruende.length) warnung(gruende);
-  await erzeuge({
+  if (gruende.length && art === 'echt') warnung(gruende);
+  await speichereEintrag(art, {
     name: flags.name,
     gruss: flags.gruss,
     adresse: flags.adresse,
@@ -193,7 +288,7 @@ async function interaktiv() {
     }
   };
 
-  console.log('\n🧵 Fadenflug – Versteck verschlüsseln\n');
+  console.log('\n🧵 Fadenflug – Versteck verschlüsseln (echter Eintrag)\n');
   console.log('Codewörter aus config.js: ' + codewoerter().join(', '));
   console.log('Alle Eingaben bleiben auf diesem Rechner. Ins Repo kommt nur das verschlüsselte final.js.\n');
 
@@ -248,6 +343,10 @@ async function interaktiv() {
       console.log('  Die beiden Eingaben stimmen nicht überein. Nochmal.');
       continue;
     }
+    if (normalisiere(kartenwort) === normalisiere(TEST.kartenwort)) {
+      console.log('  Das ist das öffentliche Testwort – bitte echte, geheime Wörter wählen.');
+      continue;
+    }
     const gruende = pruefeKartenwort(kartenwort);
     if (gruende.length) {
       warnung(gruende);
@@ -257,13 +356,15 @@ async function interaktiv() {
   }
   rl.close();
 
-  await erzeuge({ name, gruss, adresse, stelle, lat, lon, text, kartenwort });
+  await speichereEintrag('echt', { name, gruss, adresse, stelle, lat, lon, text, kartenwort });
+  console.log('  Der Testeintrag (TESTWORT PLATZHALTER) bleibt für Tests erhalten.');
   console.log('\n✍️  Schreib das Kartenwort jetzt gut leserlich auf die Einladungskarte!');
   console.log('   Danach final.js committen und pushen.\n');
 }
 
 try {
-  if (mitFlags) await mitFlagsAusfuehren();
+  if (flags['test-entfernen']) await testEntfernen();
+  else if (mitFlags) await mitFlagsAusfuehren();
   else await interaktiv();
 } catch (e) {
   console.error('\nFehler: ' + e.message);

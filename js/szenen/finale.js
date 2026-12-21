@@ -1,7 +1,7 @@
 // Finale – Der Drachenhort: entschlüsseln, aufribbeln, Schatzkarte, Extras.
 import { CONFIG } from '../../config.js';
 import { FINAL } from '../../final.js';
-import { entschluessele } from '../../lib/schatz.js';
+import { entschluesseleEines } from '../../lib/schatz.js';
 import { drache } from '../drache.js';
 import { hintergrundbild, teilen, urkunde } from '../extras.js';
 import { esc, h, holeName, konfetti, ruhig, warte, $ } from '../ui.js';
@@ -37,7 +37,7 @@ export function zeige(szene, app) {
     $('#hort-knopf', intro)?.setAttribute('disabled', '');
     await warte(60);
     try {
-      return await entschluessele(FINAL, [...CODEWOERTER, kartenwort]);
+      return await entschluesseleEines(FINAL, [...CODEWOERTER, kartenwort]);
     } catch {
       return null;
     }
