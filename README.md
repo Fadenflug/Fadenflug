@@ -151,16 +151,16 @@ Das Spiel ist am Anfang bewusst schwer und wird nach jeder Niederlage leichter. 
 | --- | --- | --- |
 | `ziel` | 15 | Knöpfe und Garnrollen bis zum Sieg |
 | `leben` | 3 | Treffer, bis die Runde verloren ist |
-| `tempo` | 0.52 | Geschwindigkeit in Bildschirmhöhen pro Sekunde |
+| `tempo` | 0.6 | Geschwindigkeit in Bildschirmhöhen pro Sekunde |
 | `tempoZuwachs` | 0.009 | zusätzliches Tempo pro gesammeltem Teil |
-| `hindernisAbstand` | 0.36 | Sekunden zwischen zwei Steinreihen |
-| `steineProReihe` | 4 | höchstens so viele Steine pro Reihe (mindestens die Hälfte davon) |
-| `gasseSpiel` | 0.22 | Spielraum der freien Gasse in Drachengrößen. Je kleiner, desto genauer muss man lenken. |
-| `gasseTempo` | 0.42 | wie schnell die Gasse zur Seite wandert, als Anteil des Lenktempos (muss unter 1 bleiben) |
-| `sammelInGasse` | 0.35 | Anteil der Sammelstücke, die sicher in der Gasse liegen. Für die anderen muss man etwas riskieren. |
-| `schonzeit` | 0.9 | Sekunden Unverwundbarkeit nach einem Treffer |
-| `erleichterung` | 0.85 | Nach jeder Niederlage werden Tempo, Steindichte und Steine pro Reihe mit diesem Faktor multipliziert. Der Spielraum der Gasse wächst entsprechend, und sie wandert ruhiger. |
-| `untergrenze` | 0.45 | Leichter wird es nicht |
+| `hindernisAbstand` | 0.28 | Sekunden zwischen zwei Steinreihen |
+| `steineProReihe` | 5 | höchstens so viele Steine pro Reihe (mindestens die Hälfte davon) |
+| `gasseSpiel` | 0.12 | Spielraum der freien Gasse in Drachengrößen. Je kleiner, desto genauer muss man lenken. |
+| `gasseTempo` | 0.55 | wie schnell die Gasse zur Seite wandert, als Anteil des Lenktempos (muss unter 1 bleiben) |
+| `sammelInGasse` | 0.25 | Anteil der Sammelstücke, die sicher in der Gasse liegen. Für die anderen muss man etwas riskieren. |
+| `schonzeit` | 0.7 | Sekunden Unverwundbarkeit nach einem Treffer |
+| `erleichterung` | 0.82 | Nach jeder Niederlage werden Tempo, Steindichte und Steine pro Reihe mit diesem Faktor multipliziert. Der Spielraum der Gasse wächst entsprechend, und sie wandert ruhiger. |
+| `untergrenze` | 0.4 | Leichter wird es nicht |
 
 ### Texte
 

@@ -429,7 +429,7 @@ async function starteSpiel(gewonnen) {
       d.x += d.drift * dt;
       const abstand = Math.hypot(d.x - x, d.y - dy);
       if (istGut(d.art)) {
-        if (abstand < s * 0.42 + d.gr * 0.45) {
+        if (abstand < s * 0.32 + d.gr * 0.4) {
           d.weg = true;
           knoepfe++;
           funkeln(d.x, d.y);
