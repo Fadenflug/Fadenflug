@@ -470,6 +470,35 @@ test('Flugspiel: Leben verlieren, Spiel wird leichter', async ({ page }) => {
   await expect(page.locator('.spiel-mitte')).toContainText('Pause');
 });
 
+test('Flugspiel: volle Schwierigkeit ist schaffbar (Autopilot folgt der freien Gasse)', async ({ page }) => {
+  test.slow();
+  await vorbereiten(page, stand('flug', { geloest: { garn: true, labyrinth: true, foto: true } }));
+  await page.goto('./?autopilot');
+  await page.getByRole('button', { name: 'Abheben!' }).click();
+  await expect(page.locator('.spielfeld')).toBeVisible();
+  let stand_ = { modus: 'countdown', leben: 3, zeit: 0, knoepfe: 0 };
+  const beginn = Date.now();
+  while (Date.now() - beginn < 200_000) {
+    stand_ = await page.evaluate(() => {
+      const s = window.__fadenflugSpiel;
+      return s ? { modus: s.modus, leben: s.leben, zeit: s.zeit, knoepfe: s.knoepfe } : { modus: 'fertig', leben: 3, zeit: 99, knoepfe: 99 };
+    });
+    expect(stand_.leben, `Treffer nach ${stand_.zeit?.toFixed(1)} s Spielzeit`).toBe(3);
+    if (stand_.modus === 'gewonnen' || stand_.modus === 'fertig' || stand_.zeit > 25) break;
+    await page.waitForTimeout(250);
+  }
+  // mindestens 25 s Spielzeit ohne einen einzigen Treffer – oder gewonnen
+  expect(stand_.zeit > 25 || stand_.modus === 'gewonnen' || stand_.modus === 'fertig').toBe(true);
+});
+
+test('Flugspiel: ohne Lenken gibt es schnell Treffer (es ist schwer)', async ({ page }) => {
+  test.slow();
+  await vorbereiten(page, stand('flug', { geloest: { garn: true, labyrinth: true, foto: true } }));
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Abheben!' }).click();
+  await expect.poll(() => page.evaluate(() => window.__fadenflugSpiel?.leben ?? 3), { timeout: 150_000 }).toBeLessThan(3);
+});
+
 test('360 px: kein horizontales Überlaufen', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 360, height: 740 });
   const faelle = [

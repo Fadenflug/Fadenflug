@@ -145,16 +145,21 @@ Das Modell (`Xenova/clip-vit-base-patch32`, quantisiert, ca. 150 MB):
 
 ### Flugspiel (`flug.spiel`)
 
+Das Spiel ist am Anfang bewusst schwer und wird nach jeder Niederlage leichter. **Es bleibt immer schaffbar:** Eine unsichtbare freie Gasse schlängelt sich über den Bildschirm. Dort wird nie ein Stein gesetzt, und sie wandert langsamer zur Seite, als der Drache lenken kann. Keine Steinreihe blockiert also die ganze Breite. Ein automatischer Test lässt einen Autopiloten mit derselben Lenk-Physik bei voller Schwierigkeit durch die Gasse fliegen und verlangt dabei null Treffer. Mit `?debug` ist die Gasse gestrichelt sichtbar.
+
 | Wert | Start | Bedeutung |
 | --- | --- | --- |
 | `ziel` | 15 | Knöpfe und Garnrollen bis zum Sieg |
 | `leben` | 3 | Treffer, bis die Runde verloren ist |
-| `tempo` | 0.46 | Geschwindigkeit in Bildschirmhöhen pro Sekunde |
-| `tempoZuwachs` | 0.008 | zusätzliches Tempo pro gesammeltem Teil |
-| `hindernisAbstand` | 0.55 | Sekunden zwischen zwei Steinen |
-| `doppelt` | 0.3 | Anteil der Doppelsteine (zwei nebeneinander mit Lücke) |
-| `schonzeit` | 1.0 | Sekunden Unverwundbarkeit nach einem Treffer |
-| `erleichterung` | 0.85 | Nach jeder Niederlage werden Tempo, Steindichte und Doppelsteine mit diesem Faktor multipliziert. |
+| `tempo` | 0.52 | Geschwindigkeit in Bildschirmhöhen pro Sekunde |
+| `tempoZuwachs` | 0.009 | zusätzliches Tempo pro gesammeltem Teil |
+| `hindernisAbstand` | 0.36 | Sekunden zwischen zwei Steinreihen |
+| `steineProReihe` | 4 | höchstens so viele Steine pro Reihe (mindestens die Hälfte davon) |
+| `gasseSpiel` | 0.22 | Spielraum der freien Gasse in Drachengrößen. Je kleiner, desto genauer muss man lenken. |
+| `gasseTempo` | 0.42 | wie schnell die Gasse zur Seite wandert, als Anteil des Lenktempos (muss unter 1 bleiben) |
+| `sammelInGasse` | 0.35 | Anteil der Sammelstücke, die sicher in der Gasse liegen. Für die anderen muss man etwas riskieren. |
+| `schonzeit` | 0.9 | Sekunden Unverwundbarkeit nach einem Treffer |
+| `erleichterung` | 0.85 | Nach jeder Niederlage werden Tempo, Steindichte und Steine pro Reihe mit diesem Faktor multipliziert. Der Spielraum der Gasse wächst entsprechend, und sie wandert ruhiger. |
 | `untergrenze` | 0.45 | Leichter wird es nicht |
 
 ### Texte
@@ -175,6 +180,7 @@ python3 -m http.server 8080
 | URL-Schalter | Wirkung |
 | --- | --- |
 | `?mock=1` | Mock statt Bilderkennung: Ein Foto mit „baum“, „kirche“ oder „bogen“ im Dateinamen gilt als dieses Motiv, alles andere als nichts. Das Flugspiel endet nach 1 Sammelstück (ohne Steine). Das Labyrinth bietet einen Test-Hook (`window.__fadenflugLabyrinth`). |
+| `?autopilot` | Nur für Tests: Der Drache fliegt selbst durch die freie Gasse. |
 | `?mock=kaputt` | Das Modell gilt als nicht verfügbar, es bleibt der Ehrenwort-Weg. |
 | `?debug` | Debug an: Die Fotojagd zeigt die Top-5-Labels mit Prozentwerten. `?debug=0` schaltet es aus. |
 | `?reset` | Setzt den gesamten Spielstand zurück. |

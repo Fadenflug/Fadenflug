@@ -3,12 +3,14 @@
 import { CONFIG } from '../../config.js';
 import { flugFluegel, flugKoerper } from '../drache.js';
 import { esc, fadenGefunden, h, ruhig, t, tipps, warte, $ } from '../ui.js';
-import { MOCK, spiel, speichern } from '../zustand.js';
+import { istDebug, MOCK, spiel, speichern } from '../zustand.js';
 
 const T = CONFIG.flug;
 const P = T.spiel;
 const WORT = CONFIG.codewoerter.flug;
 const ZIEL = MOCK ? 1 : P.ziel;
+// Nur für Tests: der Drache folgt selbst der freien Gasse (mit derselben Lenk-Physik).
+const AUTOPILOT = new URLSearchParams(location.search).has('autopilot');
 
 const GUT = ['knopf', 'garn'];
 const STEINE = ['stein1', 'stein2', 'stein3'];
@@ -197,6 +199,8 @@ async function starteSpiel(gewonnen) {
   let tHindernis;
   let wackeln;
   let gewinnZeit;
+  let gasse;
+  let gassenSpur;
 
   const S = () => Math.min(W * 0.32, 140); // Drachengröße
   const drachenY = () => H * 0.72;
@@ -215,6 +219,8 @@ async function starteSpiel(gewonnen) {
     tHindernis = MOCK ? 1e9 : 1.4 / leichter;
     wackeln = 0;
     gewinnZeit = 0;
+    gasse = { x: W / 2, ziel: W / 2, wechsel: 1.2 };
+    gassenSpur = [];
     wolken = Array.from({ length: 6 }, (_, i) => ({ x: Math.random() * W, y: (i / 6) * H, s: 0.6 + Math.random() * 0.7, v: 0.3 + Math.random() * 0.25 }));
     hud();
   }
@@ -228,6 +234,10 @@ async function starteSpiel(gewonnen) {
   const zeiger = new Map();
   const tasten = { links: false, rechts: false };
   const richtung = () => {
+    if (AUTOPILOT) {
+      const ziel = gasseBei(drachenY() - 12);
+      return ziel - x > 4 ? 1 : ziel - x < -4 ? -1 : 0;
+    }
     if (tasten.links !== tasten.rechts) return tasten.links ? -1 : 1;
     let letzter = null;
     for (const v of zeiger.values()) letzter = v;
@@ -314,6 +324,53 @@ async function starteSpiel(gewonnen) {
     });
   }
 
+  // ---- Freie Gasse ----
+  // Ein Korridor, in den nie ein Stein gesetzt wird. Er wandert langsamer zur Seite,
+  // als der Drache lenken kann – damit gibt es immer einen Weg durch die Steine.
+  const gasseTempo = () => P.gasseTempo * P.lenkTempo * W * leichter;
+  const gasseHalb = (gr) => {
+    const s = S();
+    const spiel = (P.gasseSpiel / leichter) * s;
+    // während der Drache einen Stein passiert, wandert die Gasse ein Stück weiter
+    const versatz = (gasseTempo() * (s * 0.27 + gr * 0.33)) / tempo();
+    return s * 0.27 + spiel + versatz + gr * 0.33;
+  };
+  function gasseBei(y) {
+    if (!gassenSpur.length) return gasse.x;
+    let best = gassenSpur[0];
+    for (const p of gassenSpur) if (Math.abs(p.y - y) < Math.abs(best.y - y)) best = p;
+    return best.x;
+  }
+
+  function steinReihe() {
+    const maxSteine = Math.max(1, Math.round(P.steineProReihe * leichter));
+    const mindestens = Math.ceil(maxSteine / 2);
+    const anzahl = mindestens + Math.floor(Math.random() * (maxSteine - mindestens + 1));
+    const reihe = [];
+    for (let n = 0; n < anzahl; n++) {
+      const gr = Math.max(52, W * 0.16) * (0.85 + Math.random() * 0.3);
+      for (let versuch = 0; versuch < 12; versuch++) {
+        const px = gr * 0.4 + Math.random() * (W - gr * 0.8);
+        if (Math.abs(px - gasse.x) < gasseHalb(gr)) continue; // nie in die Gasse
+        if (reihe.some((d) => Math.abs(d.x - px) < (d.gr + gr) * 0.55)) continue;
+        reihe.push({
+          art: STEINE[(Math.random() * STEINE.length) | 0],
+          x: px,
+          y: -gr,
+          gr,
+          dreh: Math.random() * Math.PI * 2,
+          drehV: (Math.random() - 0.5) * 1.6,
+          drift: 0,
+          phase: Math.random() * 6,
+          vFaktor: 1, // alle Steine gleich schnell, sonst könnten sie die Gasse zuschieben
+          weg: false,
+        });
+        break;
+      }
+    }
+    dinge.push(...reihe);
+  }
+
   // ---- Logik ----
   function update(dt) {
     zeit += dt;
@@ -340,29 +397,29 @@ async function starteSpiel(gewonnen) {
       gewinnZeit += dt;
       return;
     }
+    // Gasse wandern lassen und ihren Verlauf mitschreiben (für Autopilot und Debug)
+    gasse.wechsel -= dt;
+    if (gasse.wechsel <= 0) {
+      const rand = gasseHalb(0) * 0.6 + s * 0.2;
+      gasse.ziel = rand + Math.random() * (W - 2 * rand);
+      gasse.wechsel = 0.8 + Math.random() * 1.4;
+    }
+    const schritt = gasseTempo() * dt;
+    gasse.x += Math.max(-schritt, Math.min(schritt, gasse.ziel - gasse.x));
+    for (const p of gassenSpur) p.y += v * dt;
+    gassenSpur.push({ x: gasse.x, y: -Math.max(52, W * 0.16) });
+    while (gassenSpur.length && gassenSpur[0].y > H + 40) gassenSpur.shift();
     // Spawnen
     tKnopf -= dt;
     tHindernis -= dt;
     if (tKnopf <= 0 && knoepfe + dinge.filter((d) => istGut(d.art)).length < ZIEL + 6) {
-      spawne(MOCK || Math.random() < 0.6 ? 'knopf' : 'garn');
+      // ein Teil der Sammelstücke liegt sicher in der freien Gasse, die anderen sind ein Wagnis
+      spawne(MOCK || Math.random() < 0.6 ? 'knopf' : 'garn', !MOCK && Math.random() < (P.sammelInGasse ?? 0.5) ? gasse.x : null);
       tKnopf = MOCK ? 1e9 : P.knopfAbstand * (0.75 + Math.random() * 0.5);
     }
     if (tHindernis <= 0) {
-      const zufallsStein = () => STEINE[(Math.random() * STEINE.length) | 0];
-      spawne(zufallsStein());
-      // Doppelstein: ein zweiter Stein in derselben Reihe, mit einer Lücke, durch die der Drache passt
-      if (Math.random() < (P.doppelt || 0) * leichter) {
-        const erster = dinge[dinge.length - 1];
-        const luecke = s * 0.95 + erster.gr * 0.9;
-        const seiten = [erster.x - luecke, erster.x + luecke].filter((px) => px > s * 0.3 && px < W - s * 0.3);
-        if (seiten.length) {
-          spawne(zufallsStein(), seiten[(Math.random() * seiten.length) | 0]);
-          dinge[dinge.length - 1].vFaktor = erster.vFaktor;
-          dinge[dinge.length - 1].drift = 0;
-          erster.drift = 0;
-        }
-      }
-      tHindernis = (P.hindernisAbstand / leichter) * (0.7 + Math.random() * 0.6);
+      steinReihe();
+      tHindernis = (P.hindernisAbstand / leichter) * (0.8 + Math.random() * 0.4);
     }
     // Bewegen & Kollision
     const dy = drachenY();
@@ -428,6 +485,18 @@ async function starteSpiel(gewonnen) {
 
     const s = S();
     const dy = drachenY() - (modus === 'gewonnen' ? gewinnZeit * gewinnZeit * H * 0.9 : 0);
+
+    // Debug: freie Gasse sichtbar machen
+    if (istDebug() && gassenSpur.length > 2) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(47, 93, 80, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 6]);
+      ctx.beginPath();
+      gassenSpur.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+      ctx.stroke();
+      ctx.restore();
+    }
 
     // roter Faden hinter dem Drachen
     if (spur.length > 2) {
@@ -555,6 +624,6 @@ async function starteSpiel(gewonnen) {
   raf = requestAnimationFrame(schleife);
   countdown();
   let aktuellesEnde = ende;
-  window.__fadenflugSpiel = { get modus() { return modus; }, get knoepfe() { return knoepfe; } };
+  window.__fadenflugSpiel = { get modus() { return modus; }, get knoepfe() { return knoepfe; }, get leben() { return leben; }, get zeit() { return zeit; } };
   return () => aktuellesEnde();
 }

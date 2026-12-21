@@ -194,15 +194,19 @@ export const CONFIG = {
       ziel: 15, // Knöpfe und Garnrollen bis zum Sieg
       leben: 3,
       // Am Anfang bewusst schwer; jede Niederlage macht es leichter (bis zur Untergrenze).
-      tempo: 0.46, // Weltgeschwindigkeit in Bildschirmhöhen pro Sekunde
-      tempoZuwachs: 0.008, // pro gesammeltem Teil
+      // Eine unsichtbare freie Gasse garantiert, dass es immer einen Weg durch die Steine gibt.
+      tempo: 0.52, // Weltgeschwindigkeit in Bildschirmhöhen pro Sekunde
+      tempoZuwachs: 0.009, // pro gesammeltem Teil
       lenkTempo: 1.15, // Bildschirmbreiten pro Sekunde
-      knopfAbstand: 1.25, // Sekunden zwischen zwei Sammelstücken
-      hindernisAbstand: 0.55, // Sekunden zwischen zwei Hindernissen
-      doppelt: 0.3, // Anteil der Doppelsteine (zwei Steine nebeneinander mit Lücke)
+      knopfAbstand: 1.2, // Sekunden zwischen zwei Sammelstücken
+      hindernisAbstand: 0.36, // Sekunden zwischen zwei Steinreihen
+      steineProReihe: 4, // höchstens so viele Steine pro Reihe
+      gasseSpiel: 0.22, // Spielraum der freien Gasse (in Drachengrößen) – wächst mit jeder Niederlage
+      gasseTempo: 0.42, // wie schnell die Gasse seitlich wandert (Anteil des Lenktempos)
+      sammelInGasse: 0.35, // Anteil der Sammelstücke, die sicher in der Gasse liegen
       erleichterung: 0.85, // Faktor nach jedem verlorenen Versuch
       untergrenze: 0.45, // so leicht wird es höchstens
-      schonzeit: 1.0, // Sekunden Unverwundbarkeit nach einem Treffer
+      schonzeit: 0.9, // Sekunden Unverwundbarkeit nach einem Treffer
     },
   },
 
