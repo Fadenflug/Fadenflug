@@ -21,7 +21,7 @@ Eine kleine Rätsel-Web-App (PWA) als Geschenk. Der Patchwork-Drache Fadenflug h
    - Jede Reise bekommt ein neues, zufälliges Labyrinth. Innerhalb einer Reise bleibt es gleich, auch nach einem Neustart.
 5. **Dritte Prüfung – Fotojagd:** Weihnachtsbaum, Kirche und Schwibbogen fotografieren, in beliebiger Reihenfolge. Codewort `LICHTERGLANZ`.
    - Die Bilderkennung (CLIP) läuft komplett auf dem Gerät.
-   - Nach zwei Fehlversuchen erscheint ein frecher „Doch, das ist …!“-Knopf.
+   - Nach drei Fehlversuchen erscheint ein frecher „Doch, das ist …!“-Knopf.
    - Ist die Erkennung nicht verfügbar, gilt das „Ehrenwort!“.
 6. **Vierte Prüfung – Fadenflug:** ein Flugspiel als Höhepunkt. Codewort `DRACHENFLUG`.
    - Man sammelt 15 Knöpfe und Garnrollen und weicht dem Steinschlag aus. Der Drache hat 3 Leben (Flammen).

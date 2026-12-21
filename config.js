@@ -134,7 +134,7 @@ export const CONFIG = {
     fotoFehler: 'Das Foto ließ sich nicht lesen. Versuch es bitte nochmal.',
     // Schwellenwert für die summierte Wahrscheinlichkeit der Ziel-Labels
     schwelle: 0.35,
-    fehlversucheBisNotknopf: 2,
+    fehlversucheBisNotknopf: 3,
     bildGroesse: 448,
     motive: [
       {

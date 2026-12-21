@@ -299,7 +299,7 @@ test('Modell nicht verfügbar → Ehrenwort', async ({ page }, testInfo) => {
   await bild(page, testInfo, '22-modell-fehlt');
 });
 
-test('Zwei Fehlversuche → frecher Notknopf, Debug zeigt Top-5', async ({ page }, testInfo) => {
+test('Drei Fehlversuche → frecher Notknopf, Debug zeigt Top-5', async ({ page }, testInfo) => {
   await vorbereiten(page, { ...stand('foto', { geloest: { garn: true, labyrinth: true } }), debug: true });
   await page.goto('./?mock=1');
   const kirche = page.locator('.patch[data-motiv="kirche"]');
@@ -309,7 +309,12 @@ test('Zwei Fehlversuche → frecher Notknopf, Debug zeigt Top-5', async ({ page 
   const zeilen = await kirche.locator('.debug-ausgabe').innerText();
   expect(zeilen.split('\n').filter((z) => z.includes('%  ')).length).toBe(5);
   await expect(kirche.getByRole('button', { name: /Natürlich ist das eine Kirche/ })).toHaveCount(0);
+  const fehl = () => page.evaluate(() => JSON.parse(localStorage.getItem('fadenflug.spiel')).foto.fehl.kirche || 0);
+  await expect.poll(fehl).toBe(1);
   await kirche.locator('input[type=file]').setInputFiles(foto('nix2.png'));
+  await expect.poll(fehl).toBe(2);
+  await expect(kirche.getByRole('button', { name: /Natürlich ist das eine Kirche/ })).toHaveCount(0);
+  await kirche.locator('input[type=file]').setInputFiles(foto('nix3.png'));
   await expect(kirche.getByRole('button', { name: /Natürlich ist das eine Kirche/ })).toBeVisible();
   await expect(page.locator('.debug-marke')).toBeVisible();
   await bild(page, testInfo, '23-notknopf-debug');
