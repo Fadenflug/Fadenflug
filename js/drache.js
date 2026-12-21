@@ -175,7 +175,8 @@ export function flugKoerper(id = 'fk') {
   <path d="M84 66 C74 74 66 84 66 94 C76 88 84 80 90 72 Z" fill="${F.gold}" stroke="#9b7520" stroke-width="1.4"/>
   <path d="M116 66 C126 74 134 84 134 94 C124 88 116 80 110 72 Z" fill="${F.gold}" stroke="#9b7520" stroke-width="1.4"/>
   <circle cx="100" cy="56" r="27" fill="${F.rot}" stroke="${F.rotDunkel}" stroke-width="2.2"/>
-  <g clip-path="url(#${p}-k)"><path d="M104 74 L110 52 L132 46 L132 86 Z" fill="url(#${p}-blumen)"/><path d="M104 74 L110 52 L132 46" ${naht()}/></g>
+  <!-- heller Karo-Flicken: von vorn auf seiner rechten Stirnseite, von oben also rechts auf dem Oberkopf -->
+  <g clip-path="url(#${p}-k)"><path d="M103 84 L106 60 L131 52 L131 88 Z" fill="url(#${p}-karo)"/><path d="M103 84 L106 60 L131 52" ${naht()}/></g>
   <circle cx="100" cy="56" r="23" ${naht()}/>
   <ellipse cx="100" cy="34" rx="13" ry="9" fill="${F.rotHell}" stroke="${F.rotDunkel}" stroke-width="1.3"/>
   <path d="M95 32 v2 M105 32 v2" stroke="${F.rotDunkel}" stroke-width="2" stroke-linecap="round"/>
@@ -190,10 +191,11 @@ export function flugFluegel(id = 'ff') {
   const rippen = 'M82 100 C60 88 36 80 14 80 M82 104 C62 98 44 96 26 98 M82 110 C68 106 54 106 42 108';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
   <defs>${muster(p)}</defs>
-  <path d="${fluegel}" fill="url(#${p}-punkte)" stroke="${F.gruen}" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- Von oben sieht man ihn von hinten: sein rechter (gepunkteter) Flügel liegt rechts im Bild -->
+  <path d="${fluegel}" fill="url(#${p}-streifen)" stroke="#9b7520" stroke-width="2.2" stroke-linejoin="round"/>
   <path d="${rippen}" ${naht()}/>
   <g transform="matrix(-1 0 0 1 200 0)">
-    <path d="${fluegel}" fill="url(#${p}-streifen)" stroke="#9b7520" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="${fluegel}" fill="url(#${p}-punkte)" stroke="${F.gruen}" stroke-width="2.2" stroke-linejoin="round"/>
     <path d="${rippen}" ${naht()}/>
   </g>
 </svg>`;
