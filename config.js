@@ -38,7 +38,8 @@ export const CONFIG = {
 
   install: {
     titel: 'Bevor die Reise beginnt',
-    intro: 'Fadenflug wohnt am liebsten auf deinem Home-Bildschirm. So holst du ihn zu dir:',
+    intro:
+      'Fadenflug wohnt am liebsten auf deinem Home-Bildschirm. Dort ist er sicher vor Wind, Wetter und versehentlich geschlossenen Tabs. Hol ihn in drei kleinen Schritten zu dir:',
     ios: [
       { titel: 'Teilen', text: 'Tippe unten auf das Teilen-Symbol.' },
       { titel: 'Zum Home-Bildschirm', text: 'Scrolle im Menü nach unten und wähle „Zum Home-Bildschirm“.' },
