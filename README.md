@@ -15,6 +15,7 @@ Eine kleine Rätsel-Web-App (PWA) als Geschenk. Der Patchwork-Drache Fadenflug h
    - In Chrome auf iOS erscheint ein eigener Hinweis, unter Android ein Installieren-Knopf.
    - Safari und die installierte App haben getrennte Speicher, deshalb kommt die Installation zuerst. „Ohne Installation weiterspielen“ ist immer möglich.
 2. **Das Siegel:** Die Wörter von der Einladungskarte öffnen den Brief des Drachen. Danach folgt die persönliche Begrüßung mit dem entschlüsselten Namen. Ab hier lädt im Hintergrund die Bilderkennung.
+   - Mit dem Testwort `TEST` erscheint vorher der Hinweis „Eine Probereise“. „Probereise starten“ führt zur Testperson, „Zurück zum Siegel“ leert das Feld, ohne etwas zu speichern.
 3. **Erste Prüfung (Farbenlehre):** sechs Garnrollen per Antippen von dunkel nach hell sortieren. Codewort `MASCHE`.
 4. **Zweite Prüfung (Irrgarten):** den roten Faden mit dem Finger von der Garnrolle durch ein gestepptes Labyrinth bis ins Nadelöhr ziehen. Codewort `NADELÖHR`.
    - Der Faden lässt sich nur an seinem Ende anfassen und nur den eigenen Weg zurückziehen.
@@ -41,7 +42,7 @@ Jede Prüfung hat zwei gestaffelte Tipps. Nach dem letzten verschwindet der Tipp
 - [ ] Den echten Eintrag in `final.js` erzeugt, lokal getestet, committet und gepusht (siehe nächster Abschnitt).
 - [ ] Das Kartenwort gut leserlich auf die Einladungskarte geschrieben und den QR-Code aufgeklebt bzw. gedruckt.
 - [ ] Mit Karte und frischem Spielstand einmal getestet, ob das Siegel aufgeht.
-- [ ] Optional: den Testeintrag entfernen (`node tools/verschluesseln.mjs --test-entfernen`), falls `TEST` auf der Live-Seite nichts mehr öffnen soll. Die automatischen Tests brauchen ihn allerdings.
+- [ ] Optional: den Testeintrag entfernen (`node tools/verschluesseln.mjs --test-entfernen`), falls `TEST` auf der Live-Seite nichts mehr öffnen soll. Nötig ist das nicht, denn wer `TEST` eintippt, sieht zuerst den Hinweis auf die Probereise. Die automatischen Tests brauchen den Testeintrag allerdings.
 
 ## Versteck eintragen
 
