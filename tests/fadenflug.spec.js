@@ -238,8 +238,8 @@ test('Reise erneut antreten: ohne Siegel, Fortschritt zurückgesetzt', async ({ 
   await expect(page.locator('.gruss')).toContainText('2. Reise');
   await page.waitForTimeout(2000);
   await bild(page, testInfo, '17-nochmal');
-  // „Doch nicht“ führt zurück in den offenen Hort
-  await page.getByRole('button', { name: /Doch nicht/ }).click();
+  // „Doch lieber zurück“ führt zurück in den offenen Hort
+  await page.getByRole('button', { name: /Doch lieber zurück/ }).click();
   await expect(page.locator('.adresse')).toContainText('Platzhalterweg');
   await page.getByRole('button', { name: 'Reise erneut antreten' }).click();
   await page.getByRole('button', { name: "Los geht's!" }).click();
