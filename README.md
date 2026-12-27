@@ -15,15 +15,15 @@ Eine kleine Rätsel-Web-App (PWA) als Geschenk. Der Patchwork-Drache Fadenflug h
    - In Chrome auf iOS erscheint ein eigener Hinweis, unter Android ein Installieren-Knopf.
    - Safari und die installierte App haben getrennte Speicher, deshalb kommt die Installation zuerst. „Ohne Installation weiterspielen“ ist immer möglich.
 2. **Das Siegel:** Die Wörter von der Einladungskarte öffnen den Brief des Drachen. Danach folgt die persönliche Begrüßung mit dem entschlüsselten Namen. Ab hier lädt im Hintergrund die Bilderkennung.
-3. **Erste Prüfung – Farbenlehre:** sechs Garnrollen per Antippen von dunkel nach hell sortieren. Codewort `MASCHE`.
-4. **Zweite Prüfung – Irrgarten:** den roten Faden mit dem Finger von der Garnrolle durch ein gestepptes Labyrinth bis ins Nadelöhr ziehen. Codewort `NADELÖHR`.
+3. **Erste Prüfung (Farbenlehre):** sechs Garnrollen per Antippen von dunkel nach hell sortieren. Codewort `MASCHE`.
+4. **Zweite Prüfung (Irrgarten):** den roten Faden mit dem Finger von der Garnrolle durch ein gestepptes Labyrinth bis ins Nadelöhr ziehen. Codewort `NADELÖHR`.
    - Der Faden lässt sich nur an seinem Ende anfassen und nur den eigenen Weg zurückziehen.
    - Jede Reise bekommt ein neues, zufälliges Labyrinth. Innerhalb einer Reise bleibt es gleich, auch nach einem Neustart.
-5. **Dritte Prüfung – Fotojagd:** Weihnachtsbaum, Kirche und Schwibbogen fotografieren, in beliebiger Reihenfolge. Codewort `LICHTERGLANZ`.
+5. **Dritte Prüfung (Fotojagd):** Weihnachtsbaum, Kirche und Schwibbogen fotografieren, in beliebiger Reihenfolge. Codewort `LICHTERGLANZ`.
    - Die Bilderkennung (CLIP) läuft komplett auf dem Gerät.
    - Nach drei Fehlversuchen erscheint ein frecher „Doch, das ist …!“-Knopf.
    - Ist die Erkennung nicht verfügbar, gilt das „Ehrenwort!“.
-6. **Vierte Prüfung – Fadenflug:** ein Flugspiel als Höhepunkt. Codewort `DRACHENFLUG`.
+6. **Vierte Prüfung (Fadenflug):** ein Flugspiel als Höhepunkt. Codewort `DRACHENFLUG`.
    - Man sammelt 15 Knöpfe und Garnrollen und weicht dem Steinschlag aus. Der Drache hat 3 Leben (Flammen).
    - Am Anfang ist das Spiel bewusst schwer und wird nach jeder Niederlage leichter.
 7. **Drachenhort:** Das Geheimnis wird aufgeribbelt. Darunter liegen:
