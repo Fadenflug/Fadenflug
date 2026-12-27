@@ -66,7 +66,7 @@ export const CONFIG = {
     knopf: 'Siegel brechen',
     pruefen: 'Das Siegel wird geprüft …',
     falsch: 'Das Siegel hält. Siegel sind pingelig und achten auch auf die Reihenfolge der Wörter.',
-    leer: 'Ohne Wörter bleibt das Siegel stumm.',
+    leer: 'Ohne Wörter bricht kein Siegel.',
   },
 
   begruessung: {
@@ -90,7 +90,7 @@ export const CONFIG = {
     rollen: ['#3a1d3c', '#6b1e30', '#a8322e', '#cf6a33', '#d9a43a', '#efdfb4'],
     rollenNamen: ['Aubergine', 'Bordeaux', 'Rot', 'Kupfer', 'Gold', 'Creme'],
     tipps: [
-      'Fadenflug sortiert seine Rollen wie einen Sonnenaufgang: links die Nacht, rechts der Morgen.',
+      'Fadenflug fängt immer links mit der dunkelsten Rolle an und arbeitet sich dann Rolle für Rolle zum Hellen vor.',
       'Ganz links die Aubergine, fast schwarz. Ganz rechts die Creme, beinahe weiß. Dazwischen steigt es von Bordeaux über Rot und Kupfer zu Gold.',
     ],
   },
