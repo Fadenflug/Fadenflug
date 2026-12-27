@@ -65,7 +65,7 @@ export const CONFIG = {
     platzhalter: 'Die Wörter von deiner Karte',
     knopf: 'Siegel brechen',
     pruefen: 'Das Siegel wird geprüft …',
-    falsch: 'Das Siegel hält … schau nochmal genau auf deine Karte – stimmt auch die Reihenfolge?',
+    falsch: 'Das Siegel hält. Siegel sind pingelig und achten auch auf die Reihenfolge der Wörter.',
     leer: 'Ohne Wörter bleibt das Siegel stumm.',
   },
 
@@ -109,7 +109,7 @@ export const CONFIG = {
     kandidaten: 25,
     tipps: [
       'Manchmal hilft es, vom Nadelöhr aus rückwärts zu schauen, welcher Gang dorthin führt.',
-      'Zum Zurückgehen fass das Fadenende an und zieh es den Weg zurück, den du gekommen bist. Den Rest des Fadens kannst du ruhig berühren, der bleibt liegen.',
+      'Auch Fadenflug verläuft sich hier regelmäßig. Ihm hilft es, erst mit den Augen einen Weg zu suchen und dann den Faden zu ziehen.',
     ],
   },
 
@@ -131,7 +131,7 @@ export const CONFIG = {
     nochmal: 'Nochmal versuchen',
     ehrenwortText: 'Ohne Drachenauge gilt dein Ehrenwort:',
     ehrenwort: 'Ehrenwort!',
-    fotoFehler: 'Das Foto ließ sich nicht lesen. Versuch es bitte nochmal.',
+    fotoFehler: 'Mit diesem Foto kommt das Drachenauge nicht zurecht. Magst du ein neues machen?',
     // Schwellenwert für die summierte Wahrscheinlichkeit der Ziel-Labels
     schwelle: 0.35,
     fehlversucheBisNotknopf: 3,
@@ -140,21 +140,21 @@ export const CONFIG = {
       {
         id: 'baum',
         name: 'Ein Weihnachtsbaum',
-        nichtErkannt: 'Hmm. Das Drachenauge sieht da keinen Weihnachtsbaum. Vielleicht etwas näher ran?',
+        nichtErkannt: 'Das Drachenauge kneift die Augen zusammen, aber einen Weihnachtsbaum erkennt es nicht. Vielleicht etwas näher?',
         notknopf: 'Das IST ein Weihnachtsbaum. Brille putzen, Drache!',
         labels: ['a christmas tree', 'a decorated fir tree', 'a small christmas tree decoration'],
       },
       {
         id: 'kirche',
         name: 'Eine Kirche',
-        nichtErkannt: 'Hmm. Eine Kirche erkennt das Drachenauge darin nicht. Vielleicht mit Turm drauf?',
+        nichtErkannt: 'Das Drachenauge sieht vieles, nur keine Kirche. Passt der Turm vielleicht noch mit aufs Bild?',
         notknopf: 'Natürlich ist das eine Kirche. Mit Turm und allem!',
         labels: ['a church', 'a church building with a steeple', 'a church interior', 'a chapel'],
       },
       {
         id: 'bogen',
         name: 'Ein Schwibbogen',
-        nichtErkannt: 'Hmm. Nach Schwibbogen sieht das für das Drachenauge nicht aus. Vielleicht mit Licht an?',
+        nichtErkannt: 'Das Drachenauge ist sich nicht sicher. Mit brennenden Lichtern erkennt es einen Schwibbogen leichter.',
         notknopf: 'Doch, das ist ein Schwibbogen! Erzgebirge, hallo?!',
         labels: [
           'a wooden candle arch with electric candles',
@@ -169,8 +169,8 @@ export const CONFIG = {
       'a blurry photo', 'a dark photo',
     ],
     tipps: [
-      'Die Kirche steht meistens draußen – zieh dir was Warmes an. Den Rest findest du vielleicht schon drinnen.',
-      'Fotografiere das Motiv möglichst groß und hell. Ein Schwibbogen ist der Lichterbogen aus Holz mit Kerzen, gern im Fenster.',
+      'Das Drachenauge ist nicht mehr das jüngste. Je größer und heller das Motiv im Bild ist, desto eher glaubt es dir.',
+      'Am liebsten hat es nur ein Motiv im Bild. Beim Schwibbogen hilft es, wenn die Lichter brennen, bei der Kirche, wenn der Turm mit drauf ist.',
     ],
   },
 
@@ -218,7 +218,7 @@ export const CONFIG = {
     oeffnen: 'Das Tor öffnet sich …',
     karteFrage: 'Hast du deine Karte noch zur Hand?',
     karteText: 'Das Tor verlangt noch einmal die Wörter von deiner Karte – in derselben Reihenfolge.',
-    karteFalsch: 'Das Tor bleibt verschlossen … schau nochmal genau auf deine Karte – stimmt auch die Reihenfolge?',
+    karteFalsch: 'Das Tor bleibt verschlossen. Es ist genauso pingelig wie das Siegel und achtet ebenfalls auf die Reihenfolge.',
     ribbeln: 'Das Geheimnis ist eingestrickt. Zieh am roten Faden, um es aufzuribbeln.',
     versteckTitel: 'Hier ruht der Schatz',
     stelleTitel: 'Genauer gesagt',

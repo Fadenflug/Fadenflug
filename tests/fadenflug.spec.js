@@ -129,7 +129,7 @@ test('kompletter Durchlauf mit Screenshots', async ({ page }, testInfo) => {
   await expect(page.locator('#modell-status')).toContainText('Das Drachenauge ist wach.');
   const patch = (id) => page.locator(`.patch[data-motiv="${id}"]`);
   await patch('baum').locator('input[type=file]').setInputFiles(foto('nix.png'));
-  await expect(patch('baum').locator('.meldung')).toContainText('keinen Weihnachtsbaum');
+  await expect(patch('baum').locator('.meldung')).toContainText('einen Weihnachtsbaum erkennt es nicht');
   await bild(page, testInfo, '07-foto-nicht-erkannt');
   await patch('baum').locator('input[type=file]').setInputFiles(foto('baum.png'));
   await expect(patch('baum')).toHaveClass(/gefunden/);
