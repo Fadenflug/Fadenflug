@@ -33,7 +33,7 @@ export const CONFIG = {
     tipp: 'Tipp anzeigen',
     nochEinTipp: 'Noch ein Tipp',
     fadenGefunden: 'Faden gefunden',
-    keineTippsMehr: 'Mehr verrät der Drache nicht.',
+    keineTippsMehr: 'Mehr weiß selbst der Drache nicht.',
   },
 
   install: {
@@ -61,7 +61,7 @@ export const CONFIG = {
   siegel: {
     titel: 'Ein versiegelter Brief',
     text: 'Bevor der Drache dir sein Geheimnis anvertraut: Nenne die Wörter, die auf deiner Karte stehen.',
-    notiz: 'In der Reihenfolge von der Karte, mit Leerzeichen dazwischen. Groß- und Kleinschreibung ist egal.',
+    notiz: 'Der Reihe nach wie auf der Karte, mit Leerzeichen dazwischen. Ob groß oder klein, ist dem Siegel egal.',
     platzhalter: 'Die Wörter von deiner Karte',
     knopf: 'Siegel brechen',
     pruefen: 'Das Siegel wird geprüft …',
@@ -90,7 +90,7 @@ export const CONFIG = {
     rollen: ['#3a1d3c', '#6b1e30', '#a8322e', '#cf6a33', '#d9a43a', '#efdfb4'],
     rollenNamen: ['Aubergine', 'Bordeaux', 'Rot', 'Kupfer', 'Gold', 'Creme'],
     tipps: [
-      'Dunkel gehört nach links, hell nach rechts. Wie ein Sonnenaufgang, nur aus Garn.',
+      'Fadenflug sortiert seine Rollen wie einen Sonnenaufgang: links die Nacht, rechts der Morgen.',
       'Ganz links die Aubergine, fast schwarz. Ganz rechts die Creme, beinahe weiß. Dazwischen steigt es von Bordeaux über Rot und Kupfer zu Gold.',
     ],
   },
@@ -108,7 +108,7 @@ export const CONFIG = {
     // Aus so vielen zufälligen Labyrinthen wird das mit dem längsten Lösungsweg genommen
     kandidaten: 25,
     tipps: [
-      'Manchmal hilft es, vom Nadelöhr aus rückwärts zu schauen, welcher Gang dorthin führt.',
+      'Fadenflug schummelt hier gern ein bisschen und sucht den Weg vom Nadelöhr aus rückwärts.',
       'Auch Fadenflug verläuft sich hier regelmäßig. Ihm hilft es, erst mit den Augen einen Weg zu suchen und dann den Faden zu ziehen.',
     ],
   },
@@ -187,8 +187,8 @@ export const CONFIG = {
     pause: 'Pause. Tippe, um weiterzufliegen.',
     geloest: 'Was für ein Flug! Der Drache hat seit Jahrhunderten nicht so gestrahlt.',
     tipps: [
-      'Du musst nicht alles erwischen. Den Steinen auszuweichen ist wichtiger als Sammeln.',
-      'Kurz tippen statt lange halten macht kleine, genaue Bewegungen. Und mit jeder Runde wird der Wind ein bisschen gnädiger.',
+      'Fadenflug lässt lieber eine Garnrolle liegen, als einen Stein mitzunehmen.',
+      'Mit kurzem Tippen lenkt er ganz behutsam. Und mit jeder Runde wird der Wind ein bisschen gnädiger.',
     ],
     spiel: {
       ziel: 15, // Knöpfe und Garnrollen bis zum Sieg

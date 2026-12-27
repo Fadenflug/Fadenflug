@@ -90,7 +90,7 @@ test('kompletter Durchlauf mit Screenshots', async ({ page }, testInfo) => {
   await expect(page.getByRole('heading', { name: 'Ein versiegelter Brief' })).toBeVisible();
   await expect(page.locator('#kartenwort')).toHaveAttribute('autocapitalize', 'off');
   await expect(page.locator('#kartenwort')).toHaveAttribute('placeholder', 'Die Wörter von deiner Karte');
-  await expect(page.locator('#kartenwort-notiz')).toContainText('Reihenfolge');
+  await expect(page.locator('#kartenwort-notiz')).toContainText('Der Reihe nach');
   await bild(page, testInfo, '02-siegel');
   await page.locator('#kartenwort').fill('Mantel Ziegel Wolke');
   await page.getByRole('button', { name: 'Siegel brechen' }).click();
@@ -110,6 +110,8 @@ test('kompletter Durchlauf mit Screenshots', async ({ page }, testInfo) => {
   await page.getByRole('button', { name: 'Tipp anzeigen' }).click();
   await page.getByRole('button', { name: 'Noch ein Tipp' }).click();
   await expect(page.locator('.tipp')).toHaveCount(2);
+  await expect(page.locator('.tipps-ende')).toHaveText('Mehr weiß selbst der Drache nicht.');
+  await expect(page.getByRole('button', { name: 'Noch ein Tipp' })).toHaveCount(0);
   await bild(page, testInfo, '05-garn');
   await loeseGarn(page);
   await expect(page.locator('.etikett')).toHaveAttribute('aria-label', 'MASCHE');
@@ -464,8 +466,7 @@ test('Flugspiel: Leben verlieren, Spiel wird leichter', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('button', { name: 'Abheben!' }).click();
   await expect(page.locator('.spielfeld')).toBeVisible();
-  await page.waitForTimeout(2300);
-  expect(await page.evaluate(() => window.__fadenflugSpiel.modus)).toBe('spiel');
+  await expect.poll(() => page.evaluate(() => window.__fadenflugSpiel.modus), { timeout: 10000 }).toBe('spiel');
   // Pause beim Verlassen
   await page.evaluate(() => {
     Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });

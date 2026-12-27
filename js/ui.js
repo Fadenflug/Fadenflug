@@ -35,17 +35,21 @@ export function tipps(aufgabe, liste) {
   const el = h(`<div class="tipps">
     <div class="tipps-liste"></div>
     <button type="button" class="knopf leise klein tipp-knopf"></button>
+    <p class="tipps-ende" hidden>${esc(TEXT.keineTippsMehr)}</p>
   </div>`);
   const ausgabe = $('.tipps-liste', el);
   const knopf = $('.tipp-knopf', el);
+  const ende = $('.tipps-ende', el);
   const zeige = (anim) => {
     const n = spiel.tipps[aufgabe] || 0;
     ausgabe.innerHTML = liste
       .slice(0, n)
       .map((tx, i) => `<p class="tipp ${anim && i === n - 1 ? 'neu' : ''}"><span class="tipp-nr">Tipp ${i + 1}</span>${t(tx)}</p>`)
       .join('');
-    if (n >= liste.length) knopf.hidden = true;
-    else knopf.textContent = n === 0 ? TEXT.tipp : TEXT.nochEinTipp;
+    const alle = n >= liste.length;
+    knopf.hidden = alle;
+    ende.hidden = !alle;
+    if (!alle) knopf.textContent = n === 0 ? TEXT.tipp : TEXT.nochEinTipp;
   };
   knopf.addEventListener('click', () => {
     spiel.tipps[aufgabe] = Math.min(liste.length, (spiel.tipps[aufgabe] || 0) + 1);
