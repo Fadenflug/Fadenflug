@@ -312,6 +312,10 @@ body:not(.debug) .debug-marke { display: none; }
 /* ---------- Siegel & Begrüßung ---------- */
 
 .brief { text-align: center; padding-top: 34px; }
+.probe-hinweis { margin-top: 20px; padding: 16px 16px 18px; border-radius: 14px; background: #f2ead9; animation: einblenden 0.4s both; }
+.probe-hinweis h2 { font-size: 22px; margin: 0 0 8px; }
+.probe-hinweis p { margin: 0; }
+.probe-hinweis .knopfreihe { margin-top: 14px; }
 .siegel-wachs { width: 120px; height: 120px; margin: -10px auto 12px; display: block; overflow: visible; }
 .siegel-wachs .haelfte { transition: transform 0.9s cubic-bezier(0.5, -0.3, 0.3, 1), opacity 0.9s; transform-box: view-box; transform-origin: 60px 60px; }
 .siegel-wachs.bricht .haelfte-l { transform: translate(-30px, 34px) rotate(-28deg); opacity: 0; }

@@ -1,11 +1,24 @@
-// Das Siegel: Kartenwort eingeben → WILLKOMMEN entschlüsseln → Begrüßung.
+// Das Siegel: Kartenwort eingeben → Begrüßung entschlüsseln → Begrüßung.
+// Öffnet sich der Testeintrag, fragt die App erst, ob eine Probereise gewollt ist.
 import { CONFIG } from '../../config.js';
-import { WILLKOMMEN } from '../../final.js';
-import { entschluesseleEines } from '../../lib/schatz.js';
+import { EINTRAEGE } from '../../final.js';
+import { entschluessele } from '../../lib/schatz.js';
 import { esc, h, ruhig, setzeName, warte, $ } from '../ui.js';
 import { schreib } from '../zustand.js';
 
 const T = CONFIG.siegel;
+
+/** Probiert die Einträge der Reihe nach; liefert Art („echt“/„test“) und Inhalt. */
+async function oeffne(wort) {
+  for (const e of EINTRAEGE) {
+    try {
+      return { art: e.art, inhalt: await entschluessele(e.willkommen, [wort]) };
+    } catch {
+      /* nächster Eintrag */
+    }
+  }
+  throw new Error('Kein Eintrag passt zu diesem Kartenwort');
+}
 
 /** Wachssiegel aus zwei Hälften, die beim Öffnen auseinanderbrechen. */
 export function wachssiegel(id = 'sg') {
@@ -44,6 +57,14 @@ export function zeige(szene, app) {
       <button class="knopf breit" type="submit" id="siegel-knopf">${esc(T.knopf)}</button>
       <p class="meldung" id="siegel-meldung" role="status"></p>
     </form>
+    <div class="probe-hinweis" id="probe-hinweis" role="region" aria-labelledby="probe-titel" hidden>
+      <h2 id="probe-titel">${esc(T.probeTitel)}</h2>
+      <p>${esc(T.probeText)}</p>
+      <div class="knopfreihe">
+        <button type="button" class="knopf" data-aktion="probe-start">${esc(T.probeStart)}</button>
+        <button type="button" class="knopf leise" data-aktion="probe-zurueck">${esc(T.probeZurueck)}</button>
+      </div>
+    </div>
   </section>`);
   szene.append(el);
 
@@ -52,6 +73,40 @@ export function zeige(szene, app) {
   const knopf = $('#siegel-knopf', el);
   const meldung = $('#siegel-meldung', el);
   const siegel = $('.siegel-wachs', el);
+  const probe = $('#probe-hinweis', el);
+
+  const freigeben = () => {
+    knopf.disabled = false;
+    feld.readOnly = false;
+  };
+
+  async function brechen(wort, inhalt) {
+    schreib('kartenwort', wort);
+    schreib('willkommen', { name: inhalt.name, gruss: inhalt.gruss || '' });
+    setzeName(inhalt.name);
+    meldung.textContent = '';
+    feld.blur();
+    siegel.classList.add('bricht');
+    await warte(ruhig() ? 50 : 950);
+    app.weiter('begruessung');
+  }
+
+  let offen = null; // geöffneter Testeintrag, solange der Hinweis steht
+  probe.addEventListener('click', (e) => {
+    const aktion = e.target.closest('[data-aktion]')?.dataset.aktion;
+    if (!aktion || !offen) return;
+    const { wort, inhalt } = offen;
+    offen = null;
+    probe.hidden = true;
+    if (aktion === 'probe-start') {
+      brechen(wort, inhalt);
+    } else {
+      form.hidden = false;
+      feld.value = '';
+      freigeben();
+      feld.focus();
+    }
+  });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -66,24 +121,30 @@ export function zeige(szene, app) {
     meldung.className = 'meldung leise';
     meldung.innerHTML = `<span class="lade-faden"></span> ${esc(T.pruefen)}`;
     await warte(60); // Ladezustand zeichnen lassen, bevor PBKDF2 rechnet
+    let ergebnis;
     try {
-      const inhalt = await entschluesseleEines(WILLKOMMEN, [wort]);
-      schreib('kartenwort', wort);
-      schreib('willkommen', { name: inhalt.name, gruss: inhalt.gruss || '' });
-      setzeName(inhalt.name);
+      ergebnis = await oeffne(wort);
+    } catch {
+      ergebnis = null;
+    }
+    if (ergebnis?.art === 'test') {
+      // Nichts speichern, bis die Probereise bestätigt ist
+      meldung.className = 'meldung';
       meldung.textContent = '';
       feld.blur();
-      siegel.classList.add('bricht');
-      await warte(ruhig() ? 50 : 950);
-      app.weiter('begruessung');
-    } catch {
+      form.hidden = true;
+      offen = { wort, inhalt: ergebnis.inhalt };
+      probe.hidden = false;
+      $('[data-aktion="probe-start"]', probe).focus();
+    } else if (ergebnis) {
+      await brechen(wort, ergebnis.inhalt);
+    } else {
       meldung.className = 'meldung';
       meldung.textContent = T.falsch;
       siegel.classList.remove('wackelt');
       void siegel.getBoundingClientRect();
       siegel.classList.add('wackelt');
-      knopf.disabled = false;
-      feld.readOnly = false;
+      freigeben();
       feld.select();
     }
   });

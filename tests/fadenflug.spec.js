@@ -1,10 +1,10 @@
 // Fadenflug – End-to-End-Tests. Läuft mit dem Platzhalter-final.js
-// (Kartenwort „TESTWORT PLATZHALTER“, Name „Testperson“).
+// (Kartenwort „TEST“, Name „Testperson“).
 import { expect, test } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 
-const KARTENWORT = 'TESTWORT PLATZHALTER';
+const KARTENWORT = 'TEST';
 // 4×4-PNG; im Mock entscheidet nur der Dateiname
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAEklEQVR4nGPUjw34z4AEyBAAACUXB3EAF07BAAAAAElFTkSuQmCC', 'base64');
 const foto = (name) => ({ name, mimeType: 'image/png', buffer: PNG });
@@ -96,13 +96,21 @@ test('kompletter Durchlauf mit Screenshots', async ({ page }, testInfo) => {
   await page.getByRole('button', { name: 'Siegel brechen' }).click();
   await expect(page.locator('#siegel-meldung')).toContainText('Das Siegel hält');
   await bild(page, testInfo, '03-siegel-falsch');
-  await page.locator('#kartenwort').fill('testwort platzhalter');
+  await page.locator('#kartenwort').fill('test');
   await page.getByRole('button', { name: 'Siegel brechen' }).click();
+
+  // Testwort: erst der Hinweis auf die Probereise, noch nichts gespeichert
+  await expect(page.getByRole('heading', { name: 'Eine Probereise' })).toBeVisible();
+  await expect(page.locator('#siegel-form')).toBeHidden();
+  expect(await page.evaluate(() => localStorage.getItem('fadenflug.kartenwort'))).toBeNull();
+  await page.waitForTimeout(500); // Einblenden abwarten, damit der Screenshot den Hinweis zeigt
+  await bild(page, testInfo, '03b-probereise');
+  await page.getByRole('button', { name: 'Probereise starten' }).click();
 
   // Begrüßung
   await expect(page.getByRole('heading', { name: /Testperson/ })).toBeVisible();
   await bild(page, testInfo, '04-begruessung');
-  expect(await page.evaluate(() => localStorage.getItem('fadenflug.kartenwort'))).toContain('testwort');
+  expect(await page.evaluate(() => localStorage.getItem('fadenflug.kartenwort'))).toContain('test');
   await page.getByRole('button', { name: 'Ich folge dem Faden' }).click();
 
   // Aufgabe 1: Garnrollen
@@ -211,12 +219,12 @@ test('Finale: Kartenwort fehlt → Rückfrage', async ({ page }, testInfo) => {
   await page.locator('#kartenwort-finale').fill('falsch falsch');
   await page.locator('#karte-form button').click();
   await expect(page.locator('#hort-meldung')).toContainText('Das Tor bleibt verschlossen');
-  await page.locator('#kartenwort-finale').fill('Testwort-Platzhalter');
+  await page.locator('#kartenwort-finale').fill('Te-st');
   await page.locator('#karte-form button').click();
   await expect(page.locator('.strick')).toBeVisible();
   await ribbleAuf(page);
   await expect(page.locator('.adresse')).toContainText('Platzhalterweg');
-  expect(await page.evaluate(() => localStorage.getItem('fadenflug.kartenwort'))).toBe('"Testwort-Platzhalter"');
+  expect(await page.evaluate(() => localStorage.getItem('fadenflug.kartenwort'))).toBe('"Te-st"');
   // Nach Neustart ist der Hort direkt offen
   await page.reload();
   await expect(page.locator('.adresse')).toContainText('Platzhalterweg');
@@ -322,6 +330,26 @@ test('Drei Fehlversuche → frecher Notknopf, Debug zeigt Top-5', async ({ page 
   await bild(page, testInfo, '23-notknopf-debug');
   await kirche.getByRole('button', { name: /Natürlich ist das eine Kirche/ }).click();
   await expect(kirche).toHaveClass(/gefunden/);
+});
+
+test('Probereise: „Zurück zum Siegel“ speichert nichts und leert das Feld', async ({ page }) => {
+  await vorbereiten(page, { ohneInstallation: true });
+  await page.goto('./?mock=1');
+  await page.locator('#kartenwort').fill('Test');
+  await page.getByRole('button', { name: 'Siegel brechen' }).click();
+  await expect(page.getByRole('heading', { name: 'Eine Probereise' })).toBeVisible();
+  await page.getByRole('button', { name: 'Zurück zum Siegel' }).click();
+  await expect(page.getByRole('heading', { name: 'Eine Probereise' })).toBeHidden();
+  await expect(page.locator('#kartenwort')).toBeVisible();
+  await expect(page.locator('#kartenwort')).toHaveValue('');
+  await expect(page.locator('#kartenwort')).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Siegel brechen' })).toBeEnabled();
+  expect(await page.evaluate(() => [localStorage.getItem('fadenflug.kartenwort'), localStorage.getItem('fadenflug.willkommen')])).toEqual([null, null]);
+  // Danach geht es ganz normal weiter
+  await page.locator('#kartenwort').fill('TEST');
+  await page.getByRole('button', { name: 'Siegel brechen' }).click();
+  await page.getByRole('button', { name: 'Probereise starten' }).click();
+  await expect(page.getByRole('heading', { name: /Testperson/ })).toBeVisible();
 });
 
 test('Labyrinth: Wände halten, Faden zurückziehen, Fortschritt bleibt', async ({ page }) => {

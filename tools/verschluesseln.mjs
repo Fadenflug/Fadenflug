@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Erzeugt final.js. Die Datei enthält bis zu zwei unabhängig verschlüsselte Einträge:
 //   „echt“ – das richtige Versteck, nur mit den echten Kartenwörtern lesbar
-//   „test“ – Platzhalter, lesbar mit TESTWORT PLATZHALTER (für Tests und Probeläufe)
+//   „test“ – Platzhalter, lesbar mit TEST (für Tests und Probereisen; die App weist darauf hin)
 // Die App probiert beim Öffnen alle Einträge der Reihe nach.
 //
 //   node tools/verschluesseln.mjs                    → interaktiv: ersetzt den echten Eintrag (empfohlen)
@@ -34,7 +34,7 @@ const TEST = {
   lat: 51.1657,
   lon: 10.4515,
   text: '',
-  kartenwort: 'TESTWORT PLATZHALTER',
+  kartenwort: 'TEST',
 };
 const WEIHNACHTSWOERTER = [
   'ZIMTSTERN', 'ZIMT', 'STERN', 'RENTIER', 'LEBKUCHEN', 'TANNENBAUM', 'TANNE', 'WEIHNACHTEN',
@@ -145,7 +145,7 @@ function schreibeFinal(eintraege) {
 // Jeder Eintrag ist für sich verschlüsselt (eigenes Salt, eigener IV):
 //   willkommen: Schlüssel nur aus dem Kartenwort
 //   final:      Schlüssel aus den Codewörtern (config.js) plus Kartenwort
-// „echt“ ist das richtige Versteck, „test“ der Platzhalter (TESTWORT PLATZHALTER).
+// „echt“ ist das richtige Versteck, „test“ der Platzhalter (${TEST.kartenwort}).
 // Die App probiert die Einträge der Reihe nach.
 export const EINTRAEGE = ${JSON.stringify(sortiert, null, 2)};
 
@@ -201,7 +201,7 @@ async function speichereEintrag(art, daten) {
   if (art === 'echt' && !(await testeintragPasst(eintraege))) {
     eintraege = eintraege.filter((e) => e.art !== 'test');
     eintraege.push(await verschluesseleEintrag('test', TEST));
-    console.log('  Testeintrag (TESTWORT PLATZHALTER) neu erzeugt, passend zu den aktuellen Codewörtern.');
+    console.log(`  Testeintrag (${TEST.kartenwort}) neu erzeugt, passend zu den aktuellen Codewörtern.`);
   }
   schreibeFinal(eintraege);
 
@@ -226,7 +226,7 @@ async function testEntfernen() {
   const eintraege = await ladeEintraege();
   if (!eintraege.some((e) => e.art === 'echt')) throw new Error('Kein echter Eintrag vorhanden – der Testeintrag bleibt.');
   schreibeFinal(eintraege.filter((e) => e.art !== 'test'));
-  console.log('✓ Testeintrag entfernt. TESTWORT PLATZHALTER öffnet jetzt nichts mehr.');
+  console.log(`✓ Testeintrag entfernt. ${TEST.kartenwort} öffnet jetzt nichts mehr.`);
   console.log('  Hinweis: Die automatischen Tests brauchen den Testeintrag. Wieder hinzufügen mit den Test-Flags.');
 }
 
@@ -357,7 +357,7 @@ async function interaktiv() {
   rl.close();
 
   await speichereEintrag('echt', { name, gruss, adresse, stelle, lat, lon, text, kartenwort });
-  console.log('  Der Testeintrag (TESTWORT PLATZHALTER) bleibt für Tests erhalten.');
+  console.log(`  Der Testeintrag (${TEST.kartenwort}) bleibt für Tests erhalten.`);
   console.log('\n✍️  Schreib das Kartenwort jetzt gut leserlich auf die Einladungskarte!');
   console.log('   Danach final.js committen und pushen.\n');
 }

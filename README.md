@@ -6,7 +6,7 @@ Eine kleine Rätsel-Web-App (PWA) als Geschenk. Der Patchwork-Drache Fadenflug h
 
 - Rein statisch: Vanilla JS mit ES-Modulen, HTML und CSS, ohne Build-Schritt. Node.js braucht es nur für Hilfsskripte und Tests.
 - Alle Texte, Codewörter, Foto-Motive, Schwellenwerte, Spielparameter und Farben stehen in [`config.js`](config.js).
-- Das Versteck liegt verschlüsselt in [`final.js`](final.js): PBKDF2 mit 600 000 Iterationen, dann AES-GCM. Neben dem echten Eintrag gibt es immer einen Testeintrag, der sich mit `TESTWORT PLATZHALTER` öffnen lässt.
+- Das Versteck liegt verschlüsselt in [`final.js`](final.js): PBKDF2 mit 600 000 Iterationen, dann AES-GCM. Neben dem echten Eintrag gibt es immer einen Testeintrag, der sich mit `TEST` öffnen lässt.
 
 ## Ablauf
 
@@ -41,7 +41,7 @@ Jede Prüfung hat zwei gestaffelte Tipps. Nach dem letzten verschwindet der Tipp
 - [ ] Den echten Eintrag in `final.js` erzeugt, lokal getestet, committet und gepusht (siehe nächster Abschnitt).
 - [ ] Das Kartenwort gut leserlich auf die Einladungskarte geschrieben und den QR-Code aufgeklebt bzw. gedruckt.
 - [ ] Mit Karte und frischem Spielstand einmal getestet, ob das Siegel aufgeht.
-- [ ] Optional: den Testeintrag entfernen (`node tools/verschluesseln.mjs --test-entfernen`), falls `TESTWORT PLATZHALTER` auf der Live-Seite nichts mehr öffnen soll. Die automatischen Tests brauchen ihn allerdings.
+- [ ] Optional: den Testeintrag entfernen (`node tools/verschluesseln.mjs --test-entfernen`), falls `TEST` auf der Live-Seite nichts mehr öffnen soll. Die automatischen Tests brauchen ihn allerdings.
 
 ## Versteck eintragen
 
@@ -50,9 +50,9 @@ Jede Prüfung hat zwei gestaffelte Tipps. Nach dem letzten verschwindet der Tipp
 | Eintrag | Öffnet sich mit | Inhalt |
 | --- | --- | --- |
 | `echt` | den echten Kartenwörtern | Name, Gruß, Adresse, Stelle, Koordinaten |
-| `test` | `TESTWORT PLATZHALTER` | Testperson, Platzhalterweg 1, 00000 Musterstadt |
+| `test` | `TEST` | Testperson, Platzhalterweg 1, 00000 Musterstadt |
 
-Die App probiert beim Siegel und im Finale die Einträge der Reihe nach, und es öffnet sich der, zu dem die Wörter passen. Der echte Eintrag steht vorn und öffnet sich deshalb sofort. Falsche Wörter und das Testwort brauchen etwa doppelt so lange zur Prüfung, rund eine Sekunde. Der Testeintrag verrät nichts über den echten. So lassen sich die Live-Seite und die automatischen Tests jederzeit mit `TESTWORT PLATZHALTER` durchspielen.
+Die App probiert beim Siegel und im Finale die Einträge der Reihe nach, und es öffnet sich der, zu dem die Wörter passen. Der echte Eintrag steht vorn und öffnet sich deshalb sofort. Falsche Wörter und das Testwort brauchen etwa doppelt so lange zur Prüfung, rund eine Sekunde. Der Testeintrag verrät nichts über den echten. Öffnet sich beim Siegel der Testeintrag, zeigt die App zuerst den Hinweis „Eine Probereise“ mit „Probereise starten“ und „Zurück zum Siegel“. Wer `TEST` nur aus Neugier eintippt, landet so nicht unbemerkt in der Probereise. So lassen sich die Live-Seite und die automatischen Tests jederzeit mit `TEST` durchspielen.
 
 **Den echten Eintrag erzeugst du interaktiv**, am besten in einem eigenen Terminal. So landen die echten Daten weder in der Shell-History noch in sichtbaren Befehlen.
 
@@ -81,7 +81,7 @@ node tools/verschluesseln.mjs
    - Die echten Wörter eingeben. Die Begrüßung muss den richtigen Namen zeigen.
    - Mit dem Mock geht es schnell bis zum Finale: Adresse, Stelle und Kartenpunkt prüfen.
    - Zum Schluss `http://localhost:8080/?reset` aufrufen, damit die Wörter nicht im Browser gespeichert bleiben.
-7. **`final.js` committen und pushen.** Live öffnen dann die echten Wörter den echten Eintrag und `TESTWORT PLATZHALTER` weiterhin den Testeintrag.
+7. **`final.js` committen und pushen.** Live öffnen dann die echten Wörter den echten Eintrag und `TEST` weiterhin den Testeintrag.
 
 > ⚠️ Jedes jemals committete `final.js` bleibt dauerhaft in der Git-Historie. Der echte Eintrag darf deshalb nur mit starken Kartenwörtern hinein, niemals als Zwischenversion mit schwachem Wort. Ein erneutes Erzeugen mit denselben starken Wörtern (z. B. nach geänderten Codewörtern) ist unproblematisch.
 
@@ -89,7 +89,7 @@ node tools/verschluesseln.mjs
 
 ```bash
 node tools/verschluesseln.mjs --name "Testperson" --adresse "Platzhalterweg 1, 00000 Musterstadt" \
-  --stelle "Hinter dem Platzhalter" --lat 51.1657 --lon 10.4515 --kartenwort "TESTWORT PLATZHALTER"
+  --stelle "Hinter dem Platzhalter" --lat 51.1657 --lon 10.4515 --kartenwort "TEST"
 ```
 
 **Testeintrag entfernen:** `node tools/verschluesseln.mjs --test-entfernen` (geht nur, wenn ein echter Eintrag existiert).
@@ -113,7 +113,7 @@ Danach den Code einmal mit dem Handy testen.
 ## Auf dem iPhone testen
 
 1. **Installieren:** Die Seite in Safari öffnen und über Teilen → „Zum Home-Bildschirm“ installieren.
-2. **Siegel öffnen:** `TESTWORT PLATZHALTER` öffnet immer den Testeintrag (Testperson), die echten Kartenwörter öffnen den echten Eintrag.
+2. **Siegel öffnen:** `TEST` öffnet nach dem Hinweis auf die Probereise immer den Testeintrag (Testperson), die echten Kartenwörter öffnen den echten Eintrag.
 3. **Verstecktes Menü:** In der installierten App gibt es keine Adresszeile. Dort öffnet **siebenmaliges schnelles Tippen auf den Stickrahmen** oben links die „Werkstatt des Drachen“ mit „Debug an/aus“ und „Alles zurücksetzen“.
 4. **Updates:** Nach einem Update lädt die installierte App die neue Fassung beim nächsten Öffnen. Zeigt sie noch die alte, schließ die App einmal ganz und öffne sie neu. Wenn sich Aufgaben oder deren Reihenfolge geändert haben, setz den Spielstand über das versteckte Menü zurück.
 5. **Getrennte Speicher:** Safari und die installierte App speichern unabhängig voneinander. `?reset` in Safari setzt die App also nicht zurück, das geht nur über das versteckte Menü.
@@ -199,7 +199,7 @@ npx playwright install chromium webkit   # einmalig; fehlen Systembibliotheken: 
 npm test
 ```
 
-- **Abgedeckt** sind der ganze Durchlauf mit Screenshots von jedem Bildschirm, die Rückfrage nach dem Kartenwort im Finale, die Tipps samt Abschlusstext, „Reise erneut antreten“, der Absturzschutz, das versteckte Menü, die Labyrinth-Regeln, die Fotojagd und das Layout bei 360 px.
+- **Abgedeckt** sind der ganze Durchlauf mit Screenshots von jedem Bildschirm, der Hinweis auf die Probereise beim Testwort, die Rückfrage nach dem Kartenwort im Finale, die Tipps samt Abschlusstext, „Reise erneut antreten“, der Absturzschutz, das versteckte Menü, die Labyrinth-Regeln, die Fotojagd und das Layout bei 360 px.
 - **Einträge:** Ein eigener Test prüft, dass das Skript echten und Testeintrag getrennt verwaltet und dass die App mit beiden Einträgen richtig öffnet. Dafür spielt „Probeperson“ den echten Eintrag, echte Daten kommen nicht vor.
 - Die Tests funktionieren unabhängig davon, ob ein echter Eintrag existiert, solange der Testeintrag vorhanden ist.
 - **Screenshots** landen in `screenshots/`. Dieser Ordner wird nie committet.

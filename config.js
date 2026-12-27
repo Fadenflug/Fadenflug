@@ -67,6 +67,12 @@ export const CONFIG = {
     pruefen: 'Das Siegel wird geprüft …',
     falsch: 'Das Siegel hält. Siegel sind pingelig und achten auch auf die Reihenfolge der Wörter.',
     leer: 'Ohne Wörter bricht kein Siegel.',
+    // Erscheint, wenn sich mit dem Testwort der Testeintrag geöffnet hat
+    probeTitel: 'Eine Probereise',
+    probeText:
+      'Mit diesem Wort öffnet sich nicht der echte Brief, sondern ein Probebrief. Die Reise funktioniert genauso, führt am Ende aber nur zu einem ausgedachten Versteck.',
+    probeStart: 'Probereise starten',
+    probeZurueck: 'Zurück zum Siegel',
   },
 
   begruessung: {
