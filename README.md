@@ -31,7 +31,7 @@ Eine kleine Rätsel-Web-App (PWA) als Geschenk. Der Patchwork-Drache Fadenflug h
    - eine Urkunde und ein Handy-Hintergrundbild zum Behalten
    - ganz unten **„Reise erneut antreten“**: Eine eigene Seite von Fadenflug startet alles noch einmal, ohne Siegel. Name und Kartenwort bleiben dabei erhalten.
 
-Jede Prüfung hat zwei gestaffelte Tipps. Im Stickrahmen oben links wächst mit jeder gelösten Prüfung eine Kreuzstich-Schneeflocke, und der rote Faden darunter zeigt den Fortschritt.
+Jede Prüfung hat zwei gestaffelte Tipps. Nach dem letzten verschwindet der Tipp-Knopf, und darunter steht „Mehr weiß selbst der Drache nicht.“ Im Stickrahmen oben links wächst mit jeder gelösten Prüfung eine Kreuzstich-Schneeflocke, und der rote Faden darunter zeigt den Fortschritt.
 
 ## Vor der Übergabe
 
@@ -127,6 +127,7 @@ Alles Folgende steht in [`config.js`](config.js). Nach Änderungen bitte `npm ru
 - **`schwelle`** (Start 0.35): Ein Foto gilt als erkannt, wenn ein Ziel-Label auf Platz 1 liegt **oder** die Ziel-Labels zusammen mindestens diesen Wert erreichen. Zusätzlich muss das gesuchte Motiv vor jedem anderen Motiv liegen (siehe unten).
 - **`motive[].labels`**: englische Beschreibungen pro Motiv, jeweils mit dem Muster `a photo of {}.`
 - **`ablenker`**: Vergleichslabels. Keins davon sollte einem Zielmotiv zu ähnlich sein.
+- **`fehlversucheBisNotknopf`** (3): Nach so vielen Fehlversuchen pro Motiv erscheint der „Doch, das ist …!“-Knopf.
 - **Die anderen Motive zählen als Gegenkandidaten:** Sonst würde ein beleuchteter Weihnachtsbaum auch als Schwibbogen durchgehen.
   - Getestet mit 16 freien Fotos von Wikimedia Commons (6 Bäume, 6 Kirchen, 4 Schwibbögen): 0 Fehlentscheidungen bei 48 Prüfungen.
   - Die alte Logik ohne Gegenkandidaten hatte alle 6 Bäume als Schwibbogen akzeptiert.
@@ -166,6 +167,12 @@ Das Spiel ist am Anfang bewusst schwer und wird nach jeder Niederlage leichter. 
 
 Alle Texte stehen in `config.js`, sortiert nach Bildschirmen: `install`, `siegel`, `begruessung`, `garn`, `labyrinth`, `foto`, `flug`, `finale`, `nochmal` und `menue`. `{name}` wird durch den entschlüsselten Namen ersetzt. Vor dem Siegel spricht die App neutral („Hallo du!“).
 
+Zum Tonfall, falls du Texte ergänzt:
+
+- **Der Drache ist der Tollpatsch, nie die Spielerin.** Tipps und Fehlermeldungen erzählen, wie Fadenflug es macht oder was das Drachenauge braucht („Das Drachenauge ist nicht mehr das jüngste …“), statt Anweisungen zu geben.
+- **Keine Gedankenstriche.** Lieber Punkt oder Komma.
+- Reine Bedienschritte (Installation, Steuerung, Bild sichern) bleiben schlicht und klar.
+
 ## Entwicklung
 
 **Node.js** braucht es nur für Hilfsskripte und Tests. Unter WSL zum Beispiel per `mamba create -n fadenflug nodejs` und dann `mamba activate fadenflug`.
@@ -192,7 +199,7 @@ npx playwright install chromium webkit   # einmalig; fehlen Systembibliotheken: 
 npm test
 ```
 
-- **Abgedeckt** sind der ganze Durchlauf mit Screenshots von jedem Bildschirm, die Rückfrage nach dem Kartenwort im Finale, „Reise erneut antreten“, der Absturzschutz, das versteckte Menü, die Labyrinth-Regeln, die Fotojagd und das Layout bei 360 px.
+- **Abgedeckt** sind der ganze Durchlauf mit Screenshots von jedem Bildschirm, die Rückfrage nach dem Kartenwort im Finale, die Tipps samt Abschlusstext, „Reise erneut antreten“, der Absturzschutz, das versteckte Menü, die Labyrinth-Regeln, die Fotojagd und das Layout bei 360 px.
 - **Einträge:** Ein eigener Test prüft, dass das Skript echten und Testeintrag getrennt verwaltet und dass die App mit beiden Einträgen richtig öffnet. Dafür spielt „Probeperson“ den echten Eintrag, echte Daten kommen nicht vor.
 - Die Tests funktionieren unabhängig davon, ob ein echter Eintrag existiert, solange der Testeintrag vorhanden ist.
 - **Screenshots** landen in `screenshots/`. Dieser Ordner wird nie committet.
